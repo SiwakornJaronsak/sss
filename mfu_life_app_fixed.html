@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MFULife</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #8B1A2B;
+    --crimson-dark: #6B1020;
+    --crimson-light: #C4253C;
+    --gold: #F5A623;
+    --orange: #F07030;
+    --bg: #F5F3EF;
+    --card-bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-muted: #888;
+    --border: #E8E4DF;
+    --activity-bg: #FFF3E0;
+    --study-bg: #FFF8E1;
+    --sport-bg: #FFE0B2;
+    --blue-light: #E3F0FF;
+    --green-light: #E8F5E9;
+    --shadow: 0 4px 20px rgba(139,26,43,0.10);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: #E8E4DF;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .phone-wrapper {
+    width: 375px;
+    height: 780px;
+    background: var(--bg);
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3), 0 0 0 8px #1A1A1A, 0 0 0 10px #333;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--crimson);
+    padding: 10px 24px 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .dynamic-island {
+    width: 90px; height: 22px;
+    background: #000;
+    border-radius: 14px;
+  }
+
+  /* SCREENS */
+  .screen {
+    flex: 1;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    position: relative;
+  }
+  .screen.active { display: flex; }
+  #screen-calendar.active { flex-direction: column; }
+
+  /* ===== SCREEN 1: HOME ===== */
+  #screen-home {
+    background: var(--bg);
+  }
+
+  .home-header {
+    background: var(--crimson);
+    padding: 12px 24px 24px;
+    border-radius: 0 0 28px 28px;
+    flex-shrink: 0;
+  }
+  .home-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .logo {
+    font-family: 'Prompt', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .logo span { color: #FFD580; }
+  .bell-btn {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #fff; font-size: 18px;
+  }
+
+  .profile-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .profile-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FFD580, #F5A623);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+    color: var(--crimson-dark);
+    border: 2px solid rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .profile-info { flex: 1; }
+  .profile-name { color: #fff; font-weight: 700; font-size: 15px; font-family: 'Prompt',sans-serif; }
+  .profile-status { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .status-dot { width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; }
+  .profile-status span { color: rgba(255,255,255,0.8); font-size: 12px; }
+  .profile-id, .profile-dept { color: rgba(255,255,255,0.65); font-size: 12px; }
+  .id-card-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #fff; font-size: 10px; text-align: center; cursor: pointer;
+    font-family: 'Sarabun',sans-serif;
+  }
+  .id-card-btn .qr-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+  .home-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px 90px;
+    scrollbar-width: none;
+  }
+  .home-body::-webkit-scrollbar { display: none; }
+
+  .section-title {
+    font-family: 'Prompt', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .quick-item:hover .quick-icon { transform: scale(1.08); box-shadow: 0 8px 20px rgba(139,26,43,0.35); }
+  .quick-icon {
+    width: 62px; height: 62px;
+    background: linear-gradient(145deg, var(--crimson-light), var(--crimson-dark));
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 14px rgba(139,26,43,0.30), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .quick-icon.highlight { background: linear-gradient(145deg, var(--crimson-light), var(--crimson-dark)); box-shadow: 0 4px 14px rgba(139,26,43,0.35); }
+  .quick-label {
+    font-size: 11px;
+    color: var(--text);
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .upcoming-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+  .upcoming-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; font-family:'Prompt',sans-serif; }
+  .upcoming-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .upcoming-item:last-child { border-bottom: none; }
+  .up-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .up-dot.lecture { background: #FFD580; }
+  .up-dot.lab { background: #F07030; }
+  .up-dot.activity { background: #4CAF50; }
+  .up-info { flex: 1; }
+  .up-code { font-size: 12px; font-weight: 700; color: var(--text); }
+  .up-type { font-size: 11px; color: var(--text-muted); }
+  .up-time { font-size: 11px; font-weight: 600; color: var(--crimson); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px 12px;
+    z-index: 100;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 12px;
+    border-radius: 14px;
+    transition: background 0.15s;
+    flex: 1;
+  }
+  .nav-item:hover { background: rgba(139,26,43,0.06); }
+  .nav-item.active .nav-icon { color: var(--crimson); }
+  .nav-item.active .nav-label { color: var(--crimson); }
+  .nav-icon { font-size: 22px; color: #bbb; }
+  .nav-label { font-size: 10px; color: #bbb; font-weight: 500; }
+  .nav-qr {
+    background: var(--crimson);
+    border-radius: 18px;
+    padding: 10px 16px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    margin-top: -20px;
+    box-shadow: 0 4px 20px rgba(139,26,43,0.4);
+    cursor: pointer;
+  }
+  .nav-qr .nav-icon { color: #fff; font-size: 20px; }
+  .nav-qr .nav-label { color: #fff; }
+
+  /* ===== SCREEN 2: CALENDAR ===== */
+  #screen-calendar {
+    background: var(--bg);
+  }
+  .cal-header {
+    background: #fff;
+    padding: 14px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .back-btn {
+    width: 36px; height: 36px;
+    border: none; background: none; cursor: pointer;
+    font-size: 20px; color: var(--crimson);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .back-btn:hover { background: rgba(139,26,43,0.08); }
+  .cal-title-pill {
+    background: var(--crimson);
+    color: #fff;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-family: 'Prompt',sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+  }
+  .cal-title-pill:hover { background: var(--crimson-dark); }
+
+  .week-nav {
+    padding: 16px 20px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .week-label { font-family: 'Prompt',sans-serif; font-size: 20px; font-weight: 700; }
+  .week-range { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .week-arrow {
+    width: 32px; height: 32px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 50%; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+  }
+  .week-arrow:hover { background: var(--border); }
+
+  /* ── Calendar: shared column template ── */
+  :root { --cal-time-w: 44px; --cal-cell-h: 48px; }
+
+  /* #screen-calendar uses flex-direction:column via .screen.active — do NOT set display here */
+
+  .cal-days-header {
+    display: grid;
+    grid-template-columns: var(--cal-time-w) repeat(7, 1fr);
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .cal-time-spacer { border-right: 1px solid var(--border); }
+  .cal-day-col {
+    padding: 8px 2px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+    overflow: hidden;
+  }
+  .cal-day-col:last-child { border-right: none; }
+  .cal-day-col.today { color: var(--crimson); }
+
+  .cal-grid-wrap {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    position: relative;   /* anchor for the overlay layer */
+  }
+  .cal-grid-wrap::-webkit-scrollbar { display: none; }
+
+  /* The background grid — only draws the lines, no events here */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: var(--cal-time-w) repeat(7, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .time-slot {
+    padding: 4px 4px 0;
+    font-size: 9px;
+    color: var(--text-muted);
+    text-align: right;
+    font-weight: 500;
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    height: var(--cal-cell-h);
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .day-slot {
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    height: var(--cal-cell-h);
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .day-slot:last-child { border-right: none; }
+
+  /* Overlay layer — events float here, can span multiple rows freely */
+  .cal-events-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    pointer-events: none;       /* clicks fall through to grid beneath */
+  }
+  /* One column strip per day (7 total), positioned to match grid columns */
+  .cal-col-strip {
+    position: absolute;
+    top: 0; bottom: 0;
+    pointer-events: none;
+  }
+  .cal-event {
+    position: absolute;
+    left: 2px; right: 2px;
+    border-radius: 6px;
+    padding: 3px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    overflow: hidden;
+    cursor: pointer;
+    pointer-events: all;
+    transition: opacity 0.15s, box-shadow 0.15s;
+    z-index: 5;
+    box-sizing: border-box;
+  }
+  .cal-event:hover { opacity: 0.88; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .cal-event.lecture  { background: #FFF3CD; color: #8B6914; border-left: 3px solid #F5A623; }
+  .cal-event.lab      { background: #FFE0D0; color: #7A3010; border-left: 3px solid #F07030; }
+  .cal-event.activity { background: #E3F0FF; color: #1A4A8A; border-left: 3px solid #4A90D9; }
+  .cal-event.sport    { background: #F07030; color: #fff;    border-left: 3px solid #c85010; }
+  .cal-event.activity-green { background: #E8F5E9; color: #1B5E20; border-left: 3px solid #4CAF50; }
+  .cal-event.uni-event { background: #FFE4E8; color: #6B1020; border-left: 3px solid #8B1A2B; }
+  .cal-event .ev-code { font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-event .ev-type { font-size: 8px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ===== SCREEN 3: SCHEDULE LIST ===== */
+  #screen-schedule {
+    background: var(--bg);
+  }
+  .sched-header {
+    background: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sched-title { font-family: 'Prompt',sans-serif; font-size: 20px; font-weight: 700; }
+  .filter-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: var(--crimson);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .category-dropdown {
+    position: absolute;
+    top: 60px; right: 20px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    padding: 8px 0;
+    z-index: 200;
+    min-width: 160px;
+    display: none;
+    animation: slideDown 0.2s ease;
+  }
+  .category-dropdown.open { display: block; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .cat-option {
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+    transition: background 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .cat-option:hover { background: var(--bg); color: var(--crimson); }
+  .cat-option.active { color: var(--crimson); }
+
+  .date-strip {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .date-strip::-webkit-scrollbar { display: none; }
+  .date-chip {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    min-width: 48px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .date-chip .day-name { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+  .date-chip .day-num { font-size: 18px; font-weight: 700; color: var(--text); font-family:'Prompt',sans-serif; }
+  .date-chip.active { background: var(--crimson); }
+  .date-chip.active .day-name { color: rgba(255,255,255,0.7); }
+  .date-chip.active .day-num { color: #fff; }
+
+  .schedule-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 100px;
+    scrollbar-width: none;
+  }
+  .schedule-list::-webkit-scrollbar { display: none; }
+
+  .time-block { margin-bottom: 4px; }
+  .time-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 8px 0 8px;
+  }
+  .sched-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .sched-card:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .sched-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--crimson);
+  }
+  .sched-card.activity-card::before { background: #4A90D9; }
+  .sched-card.sport-card::before { background: #F07030; }
+  .cat-tag {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--crimson);
+    margin-bottom: 4px;
+  }
+  .cat-tag.activity { color: #4A90D9; }
+  .cat-tag.sport { color: #F07030; }
+  .sched-name { font-size: 15px; font-weight: 700; color: var(--text); font-family:'Prompt',sans-serif; margin-bottom: 6px; }
+  .sched-location {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .sched-duration {
+    position: absolute; top: 14px; right: 16px;
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+  }
+
+  /* Sub-filter chips for MY tab */
+  .my-sub-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Sarabun', sans-serif;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .my-sub-chip:hover { border-color: var(--crimson); color: var(--crimson); }
+  .my-sub-chip.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+  .fab-btn {
+    position: absolute;
+    bottom: 100px; right: 20px;
+    width: 56px; height: 56px;
+    background: linear-gradient(145deg, var(--crimson-light), var(--crimson-dark));
+    border: none; border-radius: 18px;
+    color: #fff; font-size: 26px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(139,26,43,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 50;
+  }
+  .fab-btn:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 10px 28px rgba(139,26,43,0.5); }
+
+  .bottom-tools {
+    position: absolute;
+    bottom: 80px; left: 0; right: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 10px 20px;
+  }
+  .tool-btn {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; color: var(--text-muted);
+    border-radius: 12px; border: none; background: none;
+    transition: all 0.15s;
+  }
+  .tool-btn:hover { background: var(--bg); color: var(--crimson); }
+
+  /* ===== SCREEN 4: ADD RECORD ===== */
+  #screen-add {
+    background: var(--bg);
+  }
+  .add-header {
+    background: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .add-title { font-family: 'Prompt',sans-serif; font-size: 20px; font-weight: 700; }
+  .add-subtitle {
+    background: var(--crimson);
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .add-form {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px 100px;
+    scrollbar-width: none;
+  }
+  .add-form::-webkit-scrollbar { display: none; }
+
+  .date-bar {
+    background: var(--crimson);
+    color: #fff;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-family:'Prompt',sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .form-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .form-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: 'Sarabun',sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--crimson); background: #fff; }
+  .form-input::placeholder { color: #ccc; }
+
+  .cat-pills {
+    display: flex; gap: 8px;
+  }
+  .cat-pill {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family:'Sarabun',sans-serif;
+  }
+  .cat-pill:hover { border-color: var(--crimson); color: var(--crimson); }
+  .cat-pill.selected { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+  .cat-pill.activity.selected { background: #4A90D9; border-color: #4A90D9; }
+  .cat-pill.sport.selected { background: #F07030; border-color: #F07030; }
+  .cat-pill.uni.selected { background: #8B1A2B; border-color: #8B1A2B; }
+  .cat-pill.study.selected { background: #9B59B6; border-color: #9B59B6; }
+
+  .date-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .date-input-row:hover { border-color: var(--crimson); }
+  .date-icon { font-size: 18px; }
+  .date-text { font-size: 14px; color: var(--text); font-weight: 500; }
+
+  .time-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .time-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .time-input:hover { border-color: var(--crimson); }
+  .time-icon { font-size: 16px; color: var(--text-muted); }
+  .time-text { font-size: 14px; font-weight: 600; color: var(--text); }
+  .time-separator { font-size: 18px; color: var(--text-muted); font-weight: 300; }
+
+  .color-palette {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .color-swatch {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+    position: relative;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .color-refresh {
+    margin-left: auto;
+    width: 30px; height: 30px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-muted); font-size: 16px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-cancel {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family:'Sarabun',sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-cancel:hover { border-color: var(--text-muted); }
+  .btn-save {
+    flex: 2;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family:'Sarabun',sans-serif;
+    box-shadow: 0 4px 16px rgba(139,26,43,0.3);
+    transition: all 0.15s;
+  }
+  .btn-save:hover { background: var(--crimson-dark); }
+  .btn-save:active { transform: scale(0.97); }
+
+  /* ── View Tab Bar (Schedule & Calendar) ── */
+  .view-tab-bar {
+    display: flex;
+    gap: 0;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    flex-shrink: 0;
+    padding: 0 16px;
+  }
+  .view-tab {
+    flex: 1;
+    padding: 10px 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    font-family: 'Sarabun', sans-serif;
+    margin-bottom: -2px;
+  }
+  .view-tab.active { color: var(--crimson); border-bottom-color: var(--crimson); }
+  .class-card { background: #FFFDE7; }
+  .uni-event-card { background: #FFF0F2; }
+
+  /* custom pickers handle date/time */
+
+  /* ===== SCREEN 5: ACHIEVEMENT ===== */
+  #screen-achievement { background: var(--bg); }
+  .achievement-header {
+    background: linear-gradient(160deg, var(--crimson-dark) 0%, var(--crimson-light) 100%);
+    padding: 18px 20px 28px;
+    border-radius: 0 0 28px 28px;
+    flex-shrink: 0;
+  }
+  .achievement-header-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .achievement-header h2 {
+    font-family: 'Prompt', sans-serif; font-size: 20px; font-weight: 700; color: #fff; flex: 1;
+  }
+  .ach-stats-row {
+    display: flex; gap: 10px;
+  }
+  .ach-stat-box {
+    flex: 1; background: rgba(255,255,255,0.15); border-radius: 14px;
+    padding: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .ach-stat-num { font-family:'Prompt',sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
+  .ach-stat-label { font-size: 10px; color: rgba(255,255,255,0.75); margin-top: 2px; font-weight: 500; }
+
+  .achievement-body { flex: 1; overflow-y: auto; padding: 20px 20px 90px; scrollbar-width: none; }
+  .achievement-body::-webkit-scrollbar { display: none; }
+
+  .ach-section-title {
+    font-family: 'Prompt', sans-serif; font-size: 15px; font-weight: 700;
+    color: var(--text); margin-bottom: 14px; margin-top: 4px;
+  }
+  .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .badge-card {
+    background: #fff; border-radius: 16px; padding: 14px 8px; text-align: center;
+    box-shadow: var(--shadow-sm); position: relative; transition: transform 0.15s;
+  }
+  .badge-card:hover { transform: translateY(-2px); }
+  .badge-card.locked { opacity: 0.45; }
+  .badge-icon { font-size: 28px; margin-bottom: 6px; }
+  .badge-icon svg { display: block; margin: 0 auto 6px; }
+  .badge-name { font-size: 10px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .badge-sub { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+  .badge-locked-icon {
+    position: absolute; top: 8px; right: 8px;
+    width: 16px; height: 16px; background: #ddd; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ach-streak-card {
+    background: #fff; border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 14px;
+  }
+  .streak-icon-wrap {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(145deg, #FF9A3C, #F07030);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(240,112,48,0.35);
+  }
+  .streak-info { flex: 1; }
+  .streak-title { font-size: 14px; font-weight: 700; color: var(--text); font-family:'Prompt',sans-serif; }
+  .streak-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .streak-count { font-family:'Prompt',sans-serif; font-size: 22px; font-weight: 700; color: var(--crimson); }
+
+  /* ===== SCREEN: CLASSROOM ===== */
+  #screen-classroom { background: var(--bg); }
+  .classroom-header {
+    background: linear-gradient(135deg, #1A73E8 0%, #0D47A1 100%);
+    padding: 14px 20px 20px;
+    border-radius: 0 0 28px 28px;
+    flex-shrink: 0;
+  }
+  .classroom-header-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .classroom-header h2 {
+    font-family: 'Prompt', sans-serif; font-size: 19px; font-weight: 700; color: #fff; flex: 1;
+  }
+  .classroom-sync-btn {
+    background: rgba(255,255,255,0.2); border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 20px; padding: 6px 14px; color: #fff; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: 'Sarabun', sans-serif; display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .classroom-sync-btn:hover { background: rgba(255,255,255,0.3); }
+  .classroom-sync-btn.syncing svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .classroom-stats-row {
+    display: flex; gap: 8px;
+  }
+  .classroom-stat-box {
+    flex: 1; background: rgba(255,255,255,0.15); border-radius: 12px;
+    padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .classroom-stat-num { font-family:'Prompt',sans-serif; font-size: 20px; font-weight: 700; color: #fff; }
+  .classroom-stat-label { font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 1px; }
+  .classroom-filter-bar {
+    display: flex; gap: 8px; padding: 12px 16px 8px; background: #fff;
+    border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+  }
+  .classroom-filter-bar::-webkit-scrollbar { display: none; }
+  .cl-filter-chip {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    cursor: pointer; font-family: 'Sarabun', sans-serif; transition: all 0.15s;
+    border: 1.5px solid var(--border); color: var(--text-muted); background: #fff;
+  }
+  .cl-filter-chip.active { background: #1A73E8; color: #fff; border-color: #1A73E8; }
+  .classroom-body { flex: 1; overflow-y: auto; padding: 14px 16px 90px; scrollbar-width: none; }
+  .classroom-body::-webkit-scrollbar { display: none; }
+  .cl-assignment-card {
+    background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px;
+    box-shadow: var(--shadow-sm); display: flex; gap: 12px; align-items: flex-start;
+    border-left: 4px solid #1A73E8; transition: transform 0.15s;
+  }
+  .cl-assignment-card:hover { transform: translateX(2px); }
+  .cl-assignment-card.submitted { border-left-color: #2ECC71; opacity: 0.75; }
+  .cl-assignment-card.overdue { border-left-color: #E74C3C; }
+  .cl-assignment-icon {
+    width: 40px; height: 40px; border-radius: 12px; background: #E8F0FE;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cl-assignment-card.submitted .cl-assignment-icon { background: #E8F5E9; }
+  .cl-assignment-card.overdue .cl-assignment-icon { background: #FFEBEE; }
+  .cl-assignment-info { flex: 1; min-width: 0; }
+  .cl-assignment-name {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cl-assignment-course {
+    font-size: 11px; color: #1A73E8; font-weight: 600; margin-top: 2px;
+  }
+  .cl-assignment-card.submitted .cl-assignment-course { color: #2ECC71; }
+  .cl-assignment-card.overdue .cl-assignment-course { color: #E74C3C; }
+  .cl-assignment-due {
+    font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px;
+  }
+  .cl-status-badge {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .cl-status-badge.pending { background: #E8F0FE; color: #1A73E8; }
+  .cl-status-badge.submitted { background: #E8F5E9; color: #2ECC71; }
+  .cl-status-badge.overdue { background: #FFEBEE; color: #E74C3C; }
+  .cl-empty-state {
+    text-align: center; padding: 50px 20px; color: var(--text-muted);
+  }
+  .cl-empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .cl-empty-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .cl-empty-sub { font-size: 13px; color: var(--text-muted); }
+  .cl-last-sync { font-size: 10px; color: rgba(255,255,255,0.65); text-align: right; margin-top: 6px; }
+
+  /* ===== SCREEN 6: ANALYTICS ===== */
+  #screen-analytics { background: var(--bg); }
+  .analytics-header {
+    background: #fff; padding: 14px 20px 16px;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .analytics-header h2 { font-family: 'Prompt', sans-serif; font-size: 20px; font-weight: 700; flex: 1; }
+  .analytics-body { flex: 1; overflow-y: auto; padding: 20px 20px 90px; scrollbar-width: none; }
+  .analytics-body::-webkit-scrollbar { display: none; }
+
+  .analytics-card {
+    background: #fff; border-radius: 18px; padding: 18px;
+    box-shadow: var(--shadow-sm); margin-bottom: 14px;
+  }
+  .analytics-card-title {
+    font-family: 'Prompt', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .analytics-card-title .badge-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  }
+  .pie-wrap { display: flex; align-items: center; gap: 16px; }
+  .pie-svg { flex-shrink: 0; }
+  .pie-legend { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .pie-leg-item { display: flex; align-items: center; gap: 8px; }
+  .pie-leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .pie-leg-label { font-size: 12px; color: var(--text); font-weight: 500; flex: 1; }
+  .pie-leg-pct { font-size: 12px; font-weight: 700; color: var(--text); }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; color: var(--text-muted); font-weight: 600; width: 28px; text-align: right; }
+  .bar-track { flex: 1; height: 24px; background: var(--bg); border-radius: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; transition: width 0.6s ease; }
+  .bar-fill span { font-size: 10px; font-weight: 700; color: #fff; }
+  .bar-total { font-size: 11px; color: var(--text-muted); width: 36px; font-weight: 600; }
+
+  .weekly-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .summary-box {
+    background: var(--bg); border-radius: 14px; padding: 14px;
+    text-align: center;
+  }
+  .summary-box .s-num { font-family:'Prompt',sans-serif; font-size: 22px; font-weight: 700; }
+  .summary-box .s-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+  .summary-box.sport .s-num { color: #F07030; }
+  .summary-box.activity .s-num { color: #4A90D9; }
+  .summary-box.study .s-num { color: var(--crimson); }
+  .summary-box.total .s-num { color: #2ECC71; }
+
+  /* Toast notification */
+  .toast {
+    position: absolute;
+    top: 80px; left: 20px; right: 20px;
+    background: #1A1A1A;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* AI message action card */
+  .ai-action-card {
+    background: linear-gradient(135deg, #FFF8E1, #FFF3CD);
+    border: 1.5px solid #FFD580;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+  }
+  .ai-action-card .action-title {
+    font-weight: 700; font-size: 12px; color: #8B6914; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-action-btn {
+    background: var(--crimson); color: #fff; border: none;
+    border-radius: 10px; padding: 7px 14px; font-size: 12px;
+    font-weight: 600; cursor: pointer; font-family: 'Sarabun', sans-serif;
+    margin-top: 8px; transition: background 0.15s;
+  }
+  .ai-action-btn:hover { background: var(--crimson-dark); }
+  .ai-action-btn.secondary {
+    background: #fff; color: var(--crimson); border: 1.5px solid var(--crimson); margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="dynamic-island"></div>
+  </div>
+
+  <!-- ========== SCREEN 1: HOME ========== -->
+  <div id="screen-home" class="screen active">
+    <div class="home-header">
+      <div class="home-header-top">
+        <div class="logo">MFU<span>Life</span></div>
+        <button class="bell-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+      <div class="profile-card">
+        <div class="profile-avatar">S</div>
+        <div class="profile-info">
+          <div class="profile-name">Mr.Siwakorn Jaronsak</div>
+          <div class="profile-status"><div class="status-dot"></div><span>Normal</span></div>
+          <div class="profile-id">6831503072</div>
+          <div class="profile-dept">Software Engineering</div>
+        </div>
+        <div class="id-card-btn">
+          <span class="qr-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg>
+          </span>Student ID Card
+        </div>
+      </div>
+    </div>
+    <div class="home-body">
+      <div class="section-title">Quick Access</div>
+      <div class="quick-grid">
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div><div class="quick-label">Biography</div></div>
+        <div class="quick-item" onclick="goTo('screen-calendar')"><div class="quick-icon highlight">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div><div class="quick-label">Student Schedule</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        </div><div class="quick-label">Exam Schedule</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div><div class="quick-label">Enrollment Result</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div><div class="quick-label">Grade Results</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div><div class="quick-label">Virtual ID Card</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+        </div><div class="quick-label">Debt / Scholarship</div></div>
+        <div class="quick-item"><div class="quick-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/><path d="M9.5 9.5h.01M14.5 9.5h.01"/><path d="M9 14s1.5 2 3 2 3-2 3-2"/></svg>
+        </div><div class="quick-label">Payment</div></div>
+      </div>
+      <div class="upcoming-card">
+        <div class="upcoming-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:5px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          วันนี้ — จันทร์ที่ 9 ม.ค.
+        </div>
+        <div class="upcoming-item">
+          <div class="up-dot lecture"></div>
+          <div class="up-info"><div class="up-code">1305102</div><div class="up-type">Lecture</div></div>
+          <div class="up-time">08:00</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="up-dot lecture"></div>
+          <div class="up-info"><div class="up-code">1501118</div><div class="up-type">Lecture</div></div>
+          <div class="up-time">10:00</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="up-dot activity"></div>
+          <div class="up-info"><div class="up-code">Activity</div><div class="up-type">Make-up</div></div>
+          <div class="up-time">12:00</div>
+        </div>
+        <div class="upcoming-item">
+          <div class="up-dot lab"></div>
+          <div class="up-info"><div class="up-code">SPORT</div><div class="up-type">Make-up</div></div>
+          <div class="up-time">15:00</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div>
+        <div class="nav-label">Home</div>
+      </div>
+      <div class="nav-item" onclick="goTo('screen-calendar')">
+        <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="nav-label">Schedule</div>
+      </div>
+      <div class="nav-qr">
+        <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div>
+        <div class="nav-label">QR Code</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="nav-label">Chat</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div>
+        <div class="nav-label">More</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 2: MFU CALENDAR ========== -->
+  <div id="screen-calendar" class="screen">
+    <div class="cal-header">
+      <button class="back-btn" onclick="goTo('screen-home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="cal-title-pill" onclick="goTo('screen-schedule')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        MFU Calendar
+      </div>
+    </div>
+    <div class="week-nav">
+      <button class="week-arrow" onclick="changeWeek(-1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div>
+        <div class="week-label">Week</div>
+        <div class="week-range" id="week-range-label">15 Jan – 21 Jan 2026</div>
+      </div>
+      <button class="week-arrow" onclick="changeWeek(1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="cal-days-header" id="cal-days-header"></div>
+    <!-- View Tab Bar for Calendar -->
+    <div class="view-tab-bar" id="cal-view-tabs" style="border-top:1px solid var(--border)">
+      <div class="view-tab" id="cvtab-CLASS" onclick="setCalViewTab('CLASS')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>เรียน</div>
+      <div class="view-tab" id="cvtab-UNI_EVENT" onclick="setCalViewTab('UNI_EVENT')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>กิจกรรม ม.</div>
+      <div class="view-tab" id="cvtab-MY" onclick="setCalViewTab('MY')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>ของฉัน</div>
+      <div class="view-tab active" id="cvtab-ALL" onclick="setCalViewTab('ALL')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>ทั้งหมด</div>
+    </div>
+    <div class="cal-grid-wrap" id="cal-grid-wrap">
+      <div class="cal-grid" id="cal-grid"><!-- background lines --></div>
+      <div class="cal-events-overlay" id="cal-events-overlay"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 3: SCHEDULE LIST ========== -->
+  <div id="screen-schedule" class="screen">
+    <div class="sched-header">
+      <button class="back-btn" onclick="goTo('screen-calendar')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="sched-title">Schedule</div>
+      <button onclick="goTo('screen-classroom')" title="Google Classroom" style="display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1A73E8,#0D47A1);border:none;border-radius:12px;padding:7px 12px;cursor:pointer;color:#fff;font-size:12px;font-weight:700;font-family:'Sarabun',sans-serif;box-shadow:0 3px 10px rgba(26,115,232,0.4);position:relative;flex-shrink:0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="3" width="20" height="18" rx="3" fill="rgba(255,255,255,0.25)"/><circle cx="12" cy="10" r="3" fill="#fff"/><path d="M6 18c0-3 2.7-5 6-5s6 2 6 5" fill="#fff"/></svg>
+        Classroom
+        <span id="cl-badge" style="display:none;position:absolute;top:-4px;right:-4px;width:9px;height:9px;background:#FF6B6B;border-radius:50%;border:1.5px solid #fff"></span>
+      </button>
+    </div>
+    <!-- View Tab Bar (4 tabs) -->
+    <div class="view-tab-bar" id="sched-view-tabs">
+      <div class="view-tab" id="vtab-CLASS" onclick="setCalViewTab('CLASS')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>เรียน</div>
+      <div class="view-tab" id="vtab-UNI_EVENT" onclick="setCalViewTab('UNI_EVENT')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>ม.</div>
+      <div class="view-tab" id="vtab-MY" onclick="setCalViewTab('MY')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>ของฉัน</div>
+      <div class="view-tab active" id="vtab-ALL" onclick="setCalViewTab('ALL')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:3px"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>ทั้งหมด</div>
+    </div>
+    <!-- Sub-filter bar: shown only when tab = MY -->
+    <div id="my-sub-filter" style="display:none;padding:10px 16px 8px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0">
+      <div style="display:flex;gap:8px">
+        <div class="my-sub-chip active" id="sub-ALL" onclick="setMySubFilter('ALL')">ทั้งหมด</div>
+        <div class="my-sub-chip" id="sub-SPORT" onclick="setMySubFilter('SPORT')">🏃 Sport</div>
+        <div class="my-sub-chip" id="sub-ACTIVITY" onclick="setMySubFilter('ACTIVITY')">🎭 Activity</div>
+        <div class="my-sub-chip" id="sub-STUDY" onclick="setMySubFilter('STUDY')">📖 Study</div>
+      </div>
+    </div>
+    <div class="date-strip" id="date-strip"></div>
+    <div class="schedule-list" id="schedule-list"></div>
+    <button class="fab-btn" onclick="goTo('screen-add')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <div class="bottom-tools">
+      <button class="tool-btn" onclick="goTo('screen-achievement')" title="Achievement"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+      <button class="tool-btn" onclick="goTo('screen-analytics')" title="Analytics"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
+
+      <button class="tool-btn" onclick="goTo('screen-ai')" title="AI Assistant" style="background:linear-gradient(145deg,var(--crimson-light),var(--crimson-dark));border-radius:12px;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="12" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></button>
+      <button class="tool-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 4: ADD RECORD ========== -->
+  <div id="screen-add" class="screen">
+    <div class="add-header">
+      <button class="back-btn" onclick="goTo('screen-schedule')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="add-title">Schedule</div>
+      <div class="add-subtitle" id="add-header-cat">SPORT ▾</div>
+    </div>
+    <div class="add-form">
+      <div class="date-bar" id="add-date-bar">MON</div>
+      <div class="form-card">
+        <div class="form-card-title">NEW RECORD</div>
+        <div class="form-group">
+          <label class="form-label">ACTIVITY NAME</label>
+          <input class="form-input" id="input-name" type="text" placeholder="e.g. Football">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CATEGORY</label>
+          <div class="cat-pills" style="flex-wrap:wrap;gap:8px">
+            <div class="cat-pill sport selected" onclick="selectCat(this,'Sport')">🏃 Sport</div>
+            <div class="cat-pill activity" onclick="selectCat(this,'Activity')">🎭 Activity</div>
+            <div class="cat-pill study" onclick="selectCat(this,'Study')">📖 Study</div>
+          </div>
+          <!-- University sub-type REMOVED -->
+        </div>
+        <div class="form-group">
+          <label class="form-label">DATE</label>
+          <div class="date-input-row" onclick="openDatePicker()">
+            <span class="date-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span class="date-text" id="display-date">Jan 9, 2026</span>
+            <span style="margin-left:auto;color:var(--text-muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">TIME RANGE</label>
+          <div class="time-row">
+            <div class="time-input" onclick="openTimePicker('start')">
+              <span class="time-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+              <span class="time-text" id="display-start">09:00</span>
+            </div>
+            <span class="time-separator">→</span>
+            <div class="time-input" onclick="openTimePicker('end')">
+              <span class="time-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+              <span class="time-text" id="display-end">10:00</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">COLOR PALETTE</label>
+          <div class="color-palette">
+            <div class="color-swatch selected" style="background:#4A90D9" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#E74C3C" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#F07030" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#2ECC71" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#F5A623" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#9B59B6" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#8B1A2B" onclick="selectColor(this)"></div>
+            <div class="color-refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-cancel" onclick="goTo('screen-schedule')">Cancel</button>
+          <button class="btn-save" onclick="saveRecord()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 5: ACHIEVEMENT ========== -->
+  <div id="screen-achievement" class="screen">
+    <div class="achievement-header">
+      <div class="achievement-header-top">
+        <button class="back-btn" onclick="goTo('screen-schedule')" style="background:rgba(255,255,255,0.2);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <h2>Achievement</h2>
+        <div style="width:36px"></div>
+      </div>
+      <div class="ach-stats-row">
+        <div class="ach-stat-box"><div class="ach-stat-num" id="ach-badges-count">0</div><div class="ach-stat-label">Badges Earned</div></div>
+        <div class="ach-stat-box"><div class="ach-stat-num" id="ach-total-acts">0</div><div class="ach-stat-label">Total Activities</div></div>
+        <div class="ach-stat-box"><div class="ach-stat-num" id="ach-mfu-pct">0%</div><div class="ach-stat-label">MFU Completion</div></div>
+      </div>
+    </div>
+    <div class="achievement-body">
+      <!-- MFU Progress compact -->
+      <div class="ach-streak-card" style="margin-bottom:16px">
+        <div class="streak-icon-wrap" style="background:linear-gradient(145deg,var(--crimson-light),var(--crimson-dark))">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="streak-info">
+          <div class="streak-title">MFU Activity Progress</div>
+          <div id="ach-mfu-sub" class="streak-sub">Loading...</div>
+        </div>
+        <div id="ach-mfu-fraction" class="streak-count" style="font-size:16px">0/19</div>
+      </div>
+
+      <div class="ach-section-title">Badges</div>
+      <div class="badge-grid" id="badge-grid-container">
+        <!-- rendered by JS -->
+      </div>
+
+      <div class="ach-section-title" style="margin-top:4px">Recent Activities</div>
+      <div id="ach-recent-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 6: ANALYTICS ========== -->
+  <div id="screen-analytics" class="screen">
+    <div class="analytics-header">
+      <button class="back-btn" onclick="goTo('screen-schedule')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <h2>Analytics</h2>
+      <div style="font-size:12px;color:var(--crimson);font-weight:600">This Week</div>
+    </div>
+    <div class="analytics-body" id="analytics-body">
+      <!-- Summary boxes -->
+      <div class="analytics-card" style="margin-bottom:14px">
+        <div class="analytics-card-title">Weekly Summary</div>
+        <div class="weekly-summary">
+          <div class="summary-box sport"><div class="s-num" id="an-sport-count">0</div><div class="s-label">Sport</div></div>
+          <div class="summary-box activity"><div class="s-num" id="an-activity-count">0</div><div class="s-label">Activity</div></div>
+          <div class="summary-box study"><div class="s-num" id="an-study-count">0</div><div class="s-label">Classes</div></div>
+          <div class="summary-box total"><div class="s-num" id="an-total-min">0</div><div class="s-label">Total min</div></div>
+        </div>
+        <!-- MFU University progress compact -->
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">MFU University Activities</div>
+            <div style="background:var(--bg);border-radius:8px;height:8px;overflow:hidden">
+              <div id="mfu-compact-bar" style="height:100%;border-radius:8px;background:linear-gradient(90deg,var(--crimson-light),var(--crimson-dark));width:40%;transition:width 0.6s ease"></div>
+            </div>
+          </div>
+          <div style="font-family:'Prompt',sans-serif;font-size:18px;font-weight:700;color:var(--crimson)" id="mfu-compact-pct">40%</div>
+        </div>
+      </div>
+      <!-- Pie chart -->
+      <div class="analytics-card" style="margin-bottom:14px">
+        <div class="analytics-card-title">Activity Breakdown</div>
+        <div class="pie-wrap">
+          <svg class="pie-svg" width="110" height="110" viewBox="0 0 36 36" id="pie-chart"></svg>
+          <div class="pie-legend" id="pie-legend"></div>
+        </div>
+      </div>
+      <!-- Bar chart -->
+      <div class="analytics-card" style="margin-bottom:14px">
+        <div class="analytics-card-title">Minutes per Day</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+      <!-- MFU Activity Progress -->
+      <div class="analytics-card">
+        <div class="analytics-card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          MFU Activity Requirements
+        </div>
+        <div id="mfu-progress-section"></div>
+      </div>
+      <!-- MFU Activity List by Type -->
+      <div class="analytics-card" style="margin-bottom:14px">
+        <div class="analytics-card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Activity Details
+        </div>
+        <!-- Tab selector -->
+        <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">
+          <button onclick="setActTab('MAIN_UNI')" id="tab-MAIN_UNI" class="act-tab active-tab" style="white-space:nowrap;border:none;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;background:var(--crimson);color:#fff">Uni Main</button>
+          <button onclick="setActTab('MAIN_SCHOOL')" id="tab-MAIN_SCHOOL" class="act-tab" style="white-space:nowrap;border:1.5px solid var(--border);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;background:#fff;color:var(--text)">School</button>
+          <button onclick="setActTab('IDENTITY')" id="tab-IDENTITY" class="act-tab" style="white-space:nowrap;border:1.5px solid var(--border);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;background:#fff;color:var(--text)">Identity</button>
+          <button onclick="setActTab('OTHER')" id="tab-OTHER" class="act-tab" style="white-space:nowrap;border:1.5px solid var(--border);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;background:#fff;color:var(--text)">Other</button>
+          <button onclick="setActTab('ORGANIZER')" id="tab-ORGANIZER" class="act-tab" style="white-space:nowrap;border:1.5px solid var(--border);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif;background:#fff;color:var(--text)">Organizer</button>
+        </div>
+        <div id="act-list-content"></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN 7: AI ASSISTANT ========== -->
+  <div id="screen-ai" class="screen" style="background:#F0EEF9">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,var(--crimson-dark),var(--crimson-light));padding:14px 20px 14px;flex-shrink:0;display:flex;align-items:center;gap:12px">
+      <button class="back-btn" onclick="goTo('screen-schedule')" style="background:rgba(255,255,255,0.18);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 2a10 10 0 0 1 10 10"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div style="flex:1">
+        <div style="font-family:'Prompt',sans-serif;font-size:17px;font-weight:700;color:#fff">MFU AI Assistant</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:4px;margin-top:1px">
+          <span style="width:6px;height:6px;background:#4AE86A;border-radius:50%;display:inline-block"></span>Powered by Claude · พร้อมช่วยเหลือ
+        </div>
+      </div>
+      <button onclick="clearAIChat()" style="background:rgba(255,255,255,0.15);border:none;border-radius:10px;padding:6px 10px;color:#fff;font-size:10px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif">ล้าง</button>
+    </div>
+
+    <!-- AI Action chips (เลือกฟีเจอร์) -->
+    <div style="padding:10px 12px 8px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0">
+      <div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">ฟีเจอร์ AI ✦</div>
+      <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px">
+        <button onclick="quickPrompt('ช่วยเพิ่มกิจกรรมกีฬาสำหรับสัปดาห์นี้ให้หน่อย เลือกช่วงเวลาที่ว่างในตารางให้เลย')" style="white-space:nowrap;border:none;background:linear-gradient(135deg,#F07030,#E05020);color:#fff;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;box-shadow:0 2px 8px rgba(240,112,48,0.3)">➕ เพิ่มกิจกรรมกีฬา</button>
+        <button onclick="quickPrompt('ช่วยจัดตารางเรียนของฉันใหม่ให้สมดุลระหว่างเรียน กิจกรรม และพักผ่อน')" style="white-space:nowrap;border:none;background:linear-gradient(135deg,#4A90D9,#2D70C0);color:#fff;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;box-shadow:0 2px 8px rgba(74,144,217,0.3)">📅 จัดตารางใหม่</button>
+        <button onclick="quickPrompt('วิเคราะห์ช่องว่างในตารางของฉัน บอกว่าฉันมีเวลาว่างช่วงไหนบ้าง และแนะนำว่าควรทำอะไร')" style="white-space:nowrap;border:none;background:linear-gradient(135deg,#2ECC71,#1EA057);color:#fff;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;box-shadow:0 2px 8px rgba(46,204,113,0.3)">🕐 วิเคราะห์เวลาว่าง</button>
+        <button onclick="quickPrompt('กิจกรรม MFU ที่ฉันยังขาดอยู่มีอะไรบ้าง และแนะนำลำดับการทำกิจกรรมที่เหมาะสม')" style="white-space:nowrap;border:none;background:linear-gradient(135deg,#9B59B6,#7D3C98);color:#fff;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;box-shadow:0 2px 8px rgba(155,89,182,0.3)">🎓 กิจกรรม MFU</button>
+        <button onclick="quickPrompt('ประเมินสุขภาพตารางของฉันโดยรวม บอกจุดอ่อน จุดแข็ง และคำแนะนำ')" style="white-space:nowrap;border:none;background:linear-gradient(135deg,var(--crimson-light),var(--crimson-dark));color:#fff;border-radius:20px;padding:7px 13px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sarabun',sans-serif;box-shadow:0 2px 8px rgba(139,26,43,0.3)">📊 ประเมินตาราง</button>
+      </div>
+    </div>
+
+    <!-- Messages area -->
+    <div id="ai-messages" style="flex:1;overflow-y:auto;padding:14px 14px 8px;scrollbar-width:none;display:flex;flex-direction:column;gap:2px"></div>
+
+    <!-- Typing indicator -->
+    <div id="ai-typing" style="display:none;padding:0 14px 6px;flex-shrink:0">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.07)">
+        <div style="display:flex;gap:4px;align-items:center">
+          <span class="typing-dot" style="width:7px;height:7px;background:var(--crimson);border-radius:50%;animation:typingBounce 1.2s infinite 0s"></span>
+          <span class="typing-dot" style="width:7px;height:7px;background:var(--crimson);border-radius:50%;animation:typingBounce 1.2s infinite 0.2s"></span>
+          <span class="typing-dot" style="width:7px;height:7px;background:var(--crimson);border-radius:50%;animation:typingBounce 1.2s infinite 0.4s"></span>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);font-family:'Sarabun',sans-serif">AI กำลังคิด...</span>
+      </div>
+    </div>
+
+    <!-- Input bar -->
+    <div style="padding:10px 14px 14px;background:#fff;border-top:1px solid var(--border);flex-shrink:0">
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:10px 14px;transition:border-color 0.15s;display:flex;align-items:flex-end;gap:8px" id="ai-input-wrap">
+          <textarea id="ai-input" rows="1" placeholder="พิมพ์ถาม AI หรือสั่งให้เพิ่มกิจกรรม..." style="flex:1;border:none;background:transparent;resize:none;font-size:13px;font-family:'Sarabun',sans-serif;color:var(--text);outline:none;line-height:1.5;max-height:90px;overflow-y:auto" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';document.getElementById('ai-input-wrap').style.borderColor=this.value?'var(--crimson)':'var(--border)'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage()}"></textarea>
+        </div>
+        <button id="ai-send-btn" onclick="sendAIMessage()" style="width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,var(--crimson-light),var(--crimson-dark));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(139,26,43,0.4);flex-shrink:0;transition:transform 0.15s">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);text-align:center;margin-top:6px">เพิ่มกิจกรรมในตาราง · วิเคราะห์ตาราง · แนะนำกิจกรรม</div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- DATE PICKER MODAL -->
+  <div id="date-picker-modal" style="display:none;position:absolute;inset:0;z-index:500;background:rgba(0,0,0,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;border-radius:24px 24px 0 0;padding:0 0 24px;width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border)">
+        <button onclick="closeDatePicker()" style="border:none;background:none;color:var(--text-muted);font-size:14px;cursor:pointer;font-family:'Sarabun',sans-serif">Cancel</button>
+        <span style="font-family:'Prompt',sans-serif;font-size:16px;font-weight:700">Select Date</span>
+        <button onclick="confirmDate()" style="border:none;background:none;color:var(--crimson);font-size:14px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif">Done</button>
+      </div>
+      <div style="padding:16px 20px 0">
+        <!-- Month/Year nav -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <button onclick="changePickerMonth(-1)" style="border:none;background:var(--bg);border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <span id="picker-month-label" style="font-family:'Prompt',sans-serif;font-size:15px;font-weight:700">January 2026</span>
+          <button onclick="changePickerMonth(1)" style="border:none;background:var(--bg);border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+        <!-- Day-of-week headers -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:6px">
+          <span style="font-size:10px;font-weight:700;color:var(--text-muted)">S</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">M</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">T</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">W</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">T</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">F</span><span style="font-size:10px;font-weight:700;color:var(--text-muted)">S</span>
+        </div>
+        <div id="picker-days-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIME PICKER MODAL -->
+  <div id="time-picker-modal" style="display:none;position:absolute;inset:0;z-index:500;background:rgba(0,0,0,0.45);align-items:flex-end;justify-content:center;">
+    <div style="background:#fff;border-radius:24px 24px 0 0;padding:0 0 32px;width:100%">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border)">
+        <button onclick="closeTimePicker()" style="border:none;background:none;color:var(--text-muted);font-size:14px;cursor:pointer;font-family:'Sarabun',sans-serif">Cancel</button>
+        <span id="time-picker-title" style="font-family:'Prompt',sans-serif;font-size:16px;font-weight:700">Start Time</span>
+        <button onclick="confirmTime()" style="border:none;background:none;color:var(--crimson);font-size:14px;font-weight:700;cursor:pointer;font-family:'Sarabun',sans-serif">Done</button>
+      </div>
+      <!-- Preview -->
+      <div style="text-align:center;padding:16px 0 8px">
+        <span id="time-preview" style="font-family:'Prompt',sans-serif;font-size:40px;font-weight:700;color:var(--crimson);letter-spacing:2px">09:00</span>
+      </div>
+      <!-- Hour / Minute spinners -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:20px;padding:0 20px">
+        <div style="flex:1;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Hour</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <button onclick="adjustTime('h',1)" style="border:none;background:var(--bg);border-radius:12px;width:100%;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+            <div id="tp-hour" style="font-family:'Prompt',sans-serif;font-size:30px;font-weight:700;width:60px;text-align:center">09</div>
+            <button onclick="adjustTime('h',-1)" style="border:none;background:var(--bg);border-radius:12px;width:100%;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          </div>
+        </div>
+        <span style="font-size:36px;font-weight:700;color:var(--text-muted);margin-top:-10px">:</span>
+        <div style="flex:1;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Minute</div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <button onclick="adjustTime('m',15)" style="border:none;background:var(--bg);border-radius:12px;width:100%;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+            <div id="tp-min" style="font-family:'Prompt',sans-serif;font-size:30px;font-weight:700;width:60px;text-align:center">00</div>
+            <button onclick="adjustTime('m',-15)" style="border:none;background:var(--bg);border-radius:12px;width:100%;padding:10px;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--crimson)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN: GOOGLE CLASSROOM ========== -->
+  <div id="screen-classroom" class="screen">
+    <!-- Header -->
+    <div class="classroom-header">
+      <div class="classroom-header-top">
+        <button class="back-btn" onclick="goTo('screen-schedule')" style="background:rgba(255,255,255,0.18);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <!-- Google Classroom icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="3" width="20" height="18" rx="3" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="12" cy="10" r="3" fill="#fff"/>
+            <path d="M6 18c0-3 2.7-5 6-5s6 2 6 5" fill="#fff"/>
+          </svg>
+        </div>
+        <h2>Google Classroom</h2>
+        <button id="cl-sync-btn" class="classroom-sync-btn" onclick="syncClassroom()">
+          <svg id="cl-sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          ซิงค์
+        </button>
+      </div>
+      <!-- Stats row -->
+      <div class="classroom-stats-row">
+        <div class="classroom-stat-box">
+          <div class="classroom-stat-num" id="cl-stat-total">5</div>
+          <div class="classroom-stat-label">งานทั้งหมด</div>
+        </div>
+        <div class="classroom-stat-box">
+          <div class="classroom-stat-num" id="cl-stat-pending" style="color:#FFD580">3</div>
+          <div class="classroom-stat-label">ยังไม่ส่ง</div>
+        </div>
+        <div class="classroom-stat-box">
+          <div class="classroom-stat-num" id="cl-stat-submitted" style="color:#4AE86A">2</div>
+          <div class="classroom-stat-label">ส่งแล้ว</div>
+        </div>
+        <div class="classroom-stat-box">
+          <div class="classroom-stat-num" id="cl-stat-overdue" style="color:#FF6B6B">1</div>
+          <div class="classroom-stat-label">เกินกำหนด</div>
+        </div>
+      </div>
+      <div class="cl-last-sync" id="cl-last-sync">ซิงค์ล่าสุด: ยังไม่เคยซิงค์</div>
+    </div>
+    <!-- Filter bar -->
+    <div class="classroom-filter-bar">
+      <div class="cl-filter-chip active" id="clf-ALL" onclick="setClFilter('ALL')">📋 ทั้งหมด</div>
+      <div class="cl-filter-chip" id="clf-PENDING" onclick="setClFilter('PENDING')">⏳ ยังไม่ส่ง</div>
+      <div class="cl-filter-chip" id="clf-SUBMITTED" onclick="setClFilter('SUBMITTED')">✅ ส่งแล้ว</div>
+      <div class="cl-filter-chip" id="clf-OVERDUE" onclick="setClFilter('OVERDUE')">🔴 เกินกำหนด</div>
+    </div>
+    <!-- Assignment list -->
+    <div class="classroom-body" id="classroom-body"></div>
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('screen-home')"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg></div><div class="nav-label">Home</div></div>
+      <div class="nav-item active"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nav-label">Schedule</div></div>
+      <div class="nav-qr"><div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3" rx="0.5"/><rect x="18" y="14" width="3" height="3" rx="0.5"/><rect x="14" y="18" width="3" height="3" rx="0.5"/><rect x="18" y="18" width="3" height="3" rx="0.5"/></svg></div><div class="nav-label">QR Code</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nav-label">Chat</div></div>
+      <div class="nav-item"><div class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></div><div class="nav-label">More</div></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ===== STATE =====
+let currentScreen = 'screen-home';
+let currentCategory = 'ALL CATEGORIES';
+let selectedDateIndex = 4; // Friday Jan 16 (index 4 from Monday Jan 12)
+let selectedColor = '#4A90D9';
+let selectedCatForm = 'Sport';
+let weekOffset = 0;
+
+const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// MFU required activity targets
+const MFU_TARGETS = {
+  'MAIN_UNI':    { label: 'University Main Activities', target: 6, color: '#8B1A2B' },
+  'MAIN_SCHOOL': { label: 'School Main Activities',     target: 4, color: '#C4253C' },
+  'IDENTITY':    { label: 'Identity Promotion',         target: 4, color: '#9B59B6' },
+  'OTHER':       { label: 'Other Activities',           target: 3, color: '#4A90D9' },
+  'ORGANIZER':   { label: 'Activity Organizer',         target: 2, color: '#F07030' },
+};
+
+// Seed MFU university activities
+let uniActivities = [
+  { id:'u1', name:'Luk Mae Fah Ching Thong',  type:'MAIN_UNI',    done:true,  location:'MFU Auditorium',      date:'Jan 9, 2026',  credits:1 },
+  { id:'u2', name:'HLLC Orientation',          type:'MAIN_UNI',    done:true,  location:'E-Park',              date:'Jan 10, 2026', credits:1 },
+  { id:'u3', name:'MFU Open House',            type:'MAIN_UNI',    done:false, location:'Central Plaza MFU',   date:'Feb 5, 2026',  credits:1 },
+  { id:'u4', name:'MFU Sports Day',            type:'MAIN_UNI',    done:false, location:'Sports Complex',      date:'Feb 20, 2026', credits:1 },
+  { id:'u5', name:'MFU Volunteer Camp',        type:'MAIN_UNI',    done:false, location:'Community Hall',      date:'Mar 3, 2026',  credits:1 },
+  { id:'u6', name:'Graduation Ceremony Prep',  type:'MAIN_UNI',    done:false, location:'MFU Auditorium',      date:'Apr 10, 2026', credits:1 },
+  { id:'u7', name:'SWE Welcome Freshmen',      type:'MAIN_SCHOOL', done:true,  location:'Engineering Bldg',    date:'Jan 8, 2026',  credits:1 },
+  { id:'u8', name:'Software Project Showcase', type:'MAIN_SCHOOL', done:false, location:'Innovation Hub',      date:'Feb 28, 2026', credits:1 },
+  { id:'u9', name:'SWE Alumni Talk',           type:'MAIN_SCHOOL', done:false, location:'Lecture Hall C4',     date:'Mar 15, 2026', credits:1 },
+  { id:'ua', name:'SWE Community Service',     type:'MAIN_SCHOOL', done:false, location:'Chiang Rai Community',date:'Mar 22, 2026', credits:1 },
+  { id:'ub', name:'MFU Cultural Day',          type:'IDENTITY',    done:true,  location:'Cultural Center',     date:'Jan 14, 2026', credits:1 },
+  { id:'uc', name:'Lanna Tradition Festival',  type:'IDENTITY',    done:true,  location:'Mae Fah Luang Garden',date:'Jan 21, 2026', credits:1 },
+  { id:'ud', name:'MFU Green Campus Day',      type:'IDENTITY',    done:false, location:'MFU Arboretum',       date:'Feb 14, 2026', credits:1 },
+  { id:'ue', name:'Thai Heritage Workshop',    type:'IDENTITY',    done:false, location:'Arts Building',       date:'Mar 8, 2026',  credits:1 },
+  { id:'uf', name:'Blood Donation Drive',      type:'OTHER',       done:true,  location:'Student Union',       date:'Jan 12, 2026', credits:1 },
+  { id:'ug', name:'Environmental Cleanup',     type:'OTHER',       done:false, location:'Chiang Rai Riverside', date:'Feb 7, 2026', credits:1 },
+  { id:'uh', name:'Career Fair Volunteer',     type:'OTHER',       done:false, location:'Exhibition Hall',     date:'Mar 12, 2026', credits:1 },
+  { id:'ui', name:'SWE Club President Role',   type:'ORGANIZER',   done:true,  location:'SWE Office',          date:'Semester',     credits:2 },
+  { id:'uj', name:'Tech Talk Organizer',       type:'ORGANIZER',   done:false, location:'Seminar Room B2',     date:'Mar 25, 2026', credits:1 },
+];
+
+// ── Category view filter for Schedule & Calendar ──
+// 'CLASS' = ตารางเรียน, 'UNI_EVENT' = กิจกรรมมหาวิทยาลัย, 'MY' = ของฉัน, 'ALL' = ทั้งหมด
+let calViewTab = 'ALL'; // default
+let mySubFilter = 'ALL'; // sub-filter when tab = MY: 'ALL','SPORT','ACTIVITY','STUDY'
+
+// Seed CLASS schedule (ตารางเรียนจริง)
+// dayOfWeek: 1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat,0=Sun
+// dayIndex: BASE_DATE=Mon Jan 12 → MON=0,TUE=1,WED=2,THU=3,FRI=4,SAT=5,SUN=6
+let events = [
+  // MON
+  { id:101, name:'1305102 Intro SE',      category:'CLASS', type:'LECTURE', dayOfWeek:1, startH:8,    endH:10.833, color:'#FFD580', location:'E4 A 618' },
+  { id:102, name:'1305104 OO Design',     category:'CLASS', type:'LECTURE', dayOfWeek:1, startH:12,   endH:13.833, color:'#FFD580', location:'E3 B 102' },
+  // TUE
+  { id:103, name:'1006135 Eng Comm 2',    category:'CLASS', type:'LECTURE', dayOfWeek:2, startH:12,   endH:14.833, color:'#FFD580', location:'C2 309' },
+  { id:104, name:'1410303 Growing Plant', category:'CLASS', type:'LECTURE', dayOfWeek:2, startH:16,   endH:18.833, color:'#FFD580', location:'E4 A 812' },
+  // WED
+  { id:105, name:'1501114 Math Eng 1',    category:'CLASS', type:'LECTURE', dayOfWeek:3, startH:8,    endH:10.833, color:'#FFD580', location:'E4 A 811' },
+  { id:106, name:'1305104 OO Design',     category:'CLASS', type:'LAB',     dayOfWeek:3, startH:13,   endH:14.833, color:'#F07030', location:'S1 401' },
+  // THU — Lecture C1 314 08:00-09:50, LAB S1 301 same slot (different room, parallel section)
+  { id:107, name:'1501118 DSA',           category:'CLASS', type:'LECTURE', dayOfWeek:4, startH:8,    endH:9.833,  color:'#FFD580', location:'C1 314' },
+  { id:108, name:'1501118 DSA',           category:'CLASS', type:'LAB',     dayOfWeek:4, startH:8,    endH:9.833,  color:'#F07030', location:'S1 301' },
+  // UNI EVENTS
+  { id:201, name:'Luk Mae Fah Ching Thong', category:'UNI_EVENT', type:'UNI',     dayOfWeek:1, startH:13,  endH:16,    color:'#8B1A2B', location:'MFU Auditorium' },
+  { id:202, name:'MFU Freshmen Rally',      category:'UNI_EVENT', type:'UNI',     dayOfWeek:2, startH:9,   endH:12,    color:'#8B1A2B', location:'C4 Hall' },
+  { id:203, name:'Blood Donation Day',      category:'UNI_EVENT', type:'UNI',     dayOfWeek:3, startH:10,  endH:13,    color:'#C4253C', location:'Health Center MFU' },
+  { id:204, name:'MFU Sport Day',           category:'UNI_EVENT', type:'UNI',     dayOfWeek:6, startH:8,   endH:17,    color:'#C4253C', location:'MFU Stadium' },
+];
+
+let scheduleItems = [
+  // MON (dayIndex=0, Mon Jan 12)
+  { id:101, name:'1305102 Introduction to Software Engineering', category:'CLASS', type:'LECTURE', location:'E4 A 618',  startH:8,    durationMin:170, color:'#FFD580', dayIndex:0 },
+  { id:102, name:'1305104 Object Oriented Design and Programming', category:'CLASS', type:'LECTURE', location:'E3 B 102',  startH:12,   durationMin:110, color:'#FFD580', dayIndex:0 },
+  { id:201, name:'Luk Mae Fah Ching Thong',               category:'UNI_EVENT', type:'UNI', location:'MFU Auditorium', startH:13, durationMin:180, color:'#8B1A2B', dayIndex:0 },
+  // TUE (dayIndex=1, Tue Jan 13)
+  { id:103, name:'1006135 English for Communication 2',   category:'CLASS', type:'LECTURE', location:'C2 309',    startH:12,   durationMin:170, color:'#FFD580', dayIndex:1 },
+  { id:104, name:'1410303 Growing Plant for Aesthetic',   category:'CLASS', type:'LECTURE', location:'E4 A 812',  startH:16,   durationMin:170, color:'#FFD580', dayIndex:1 },
+  { id:202, name:'MFU Freshmen Rally',                    category:'UNI_EVENT', type:'UNI', location:'C4 Hall',   startH:9,    durationMin:180, color:'#8B1A2B', dayIndex:1 },
+  // WED (dayIndex=2, Wed Jan 14)
+  { id:105, name:'1501114 Mathematics for Engineering 1', category:'CLASS', type:'LECTURE', location:'E4 A 811',  startH:8,    durationMin:170, color:'#FFD580', dayIndex:2 },
+  { id:106, name:'1305104 Object Oriented Design and Programming', category:'CLASS', type:'LAB', location:'S1 401', startH:13, durationMin:110, color:'#F07030', dayIndex:2 },
+  { id:203, name:'Blood Donation Day',                    category:'UNI_EVENT', type:'UNI', location:'Health Center MFU', startH:10, durationMin:180, color:'#C4253C', dayIndex:2 },
+  // THU (dayIndex=3, Thu Jan 15) — Lecture & LAB run in same 08:00-09:50 slot
+  { id:107, name:'1501118 Data Structures and Algorithms', category:'CLASS', type:'LECTURE', location:'C1 314', startH:8, durationMin:110, color:'#FFD580', dayIndex:3 },
+  { id:108, name:'1501118 Data Structures and Algorithms', category:'CLASS', type:'LAB',     location:'S1 301', startH:8, durationMin:110, color:'#F07030', dayIndex:3 },
+  // SAT (dayIndex=5, Sat Jan 17)
+  { id:204, name:'MFU Sport Day',                         category:'UNI_EVENT', type:'UNI', location:'MFU Stadium', startH:8,  durationMin:540, color:'#C4253C', dayIndex:5 },
+];
+
+// ===== NAVIGATION =====
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+  if(id === 'screen-schedule') renderScheduleList();
+  if(id === 'screen-calendar') renderCalendar();
+  if(id === 'screen-add') resetForm();
+  if(id === 'screen-achievement') renderAchievement();
+  if(id === 'screen-analytics') renderAnalytics();
+  if(id === 'screen-ai') initAI();
+}
+
+// ===== CALENDAR =====
+const HOURS = Array.from({length:24}, (_, i) => i); // 00–23
+const CELL_H = 48; // px per hour — sync with CSS --cal-cell-h
+
+function renderCalendar() {
+  // Start from Monday Jan 12 (Monday of the week containing Jan 15)
+  const weekStart = new Date(2026, 0, 12);
+  weekStart.setDate(weekStart.getDate() + weekOffset * 7);
+  const weekDays = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+    weekDays.push(d);
+  }
+
+  // ── Day-of-week header ──────────────────────────────────────────────────
+  const header = document.getElementById('cal-days-header');
+  header.innerHTML = '<div class="cal-time-spacer"></div>';
+  weekDays.forEach(d => {
+    const col = document.createElement('div');
+    col.className = 'cal-day-col' + (d.getDay() === 5 ? ' today' : '');
+    col.textContent = DAYS[d.getDay()];
+    header.appendChild(col);
+  });
+
+  // ── Background grid (time labels + empty cells for lines only) ──────────
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  HOURS.forEach(h => {
+    const t = document.createElement('div');
+    t.className = 'time-slot';
+    t.textContent = h.toString().padStart(2, '0') + ':00';
+    grid.appendChild(t);
+    weekDays.forEach(() => {
+      const slot = document.createElement('div');
+      slot.className = 'day-slot';
+      grid.appendChild(slot);
+    });
+  });
+
+  // ── Overlay: measure column positions then place events ─────────────────
+  // We need to know the pixel x/width of each day column.
+  // Use requestAnimationFrame so the grid has been laid out first.
+  requestAnimationFrame(() => {
+    const wrap    = document.getElementById('cal-grid-wrap');
+    const overlay = document.getElementById('cal-events-overlay');
+    overlay.innerHTML = '';
+
+    // Total scrollable height = 24h * CELL_H
+    const totalH = HOURS.length * CELL_H;
+    overlay.style.height = totalH + 'px';
+
+    // Grab the first row of day-slots to measure column x positions & widths
+    // grid children: [timeSlot, day0, day1, ..., day6,  timeSlot, day0 ...]
+    const gridChildren = Array.from(grid.children);
+    const wrapRect = wrap.getBoundingClientRect();
+
+    weekDays.forEach((d, colIdx) => {
+      // The cell for this column in the first row is at index colIdx+1
+      const refCell = gridChildren[colIdx + 1];
+      const cellRect = refCell.getBoundingClientRect();
+      const colLeft  = cellRect.left - wrapRect.left;
+      const colWidth = cellRect.width;
+
+      const dow = d.getDay();
+      const dayEvents = events.filter(e => {
+        if(e.dayOfWeek !== dow) return false;
+        if(calViewTab === 'CLASS') return e.category === 'CLASS';
+        if(calViewTab === 'UNI_EVENT') return e.category === 'UNI_EVENT';
+        if(calViewTab === 'MY') {
+          const isUserAdded = e.category !== 'CLASS' && e.category !== 'UNI_EVENT';
+          if(!isUserAdded) return false;
+          if(mySubFilter === 'ALL') return true;
+          return e.category === mySubFilter;
+        }
+        return true;
+      });
+
+      dayEvents.forEach(ev => {
+        const el = document.createElement('div');
+        const typeClass =
+          ev.category === 'UNI_EVENT'        ? 'uni-event'      :
+          ev.type === 'LAB'                  ? 'lab'            :
+          ev.category === 'SPORT'            ? 'sport'          :
+          ev.category === 'ACTIVITY'         ?
+            (ev.color === '#4CAF50'          ? 'activity-green' : 'activity') :
+          'lecture';
+        el.className = 'cal-event ' + typeClass;
+
+        const topPx    = ev.startH * CELL_H;
+        const heightPx = Math.max((ev.endH - ev.startH) * CELL_H - 2, 20);
+
+        el.style.top    = topPx + 'px';
+        el.style.height = heightPx + 'px';
+        el.style.left   = (colLeft + 2) + 'px';
+        el.style.width  = (colWidth - 4) + 'px';
+
+        el.innerHTML =
+          `<div class="ev-code">${ev.name}</div>` +
+          `<div class="ev-type">${ev.type}</div>`;
+        overlay.appendChild(el);
+      });
+    });
+  });
+
+  updateWeekLabel();
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  renderCalendar();
+}
+function updateWeekLabel() {
+  const base = new Date(2026,0,12);
+  base.setDate(base.getDate() + weekOffset*7);
+  const end = new Date(base); end.setDate(end.getDate()+6);
+  document.getElementById('week-range-label').textContent =
+    `${base.getDate()} ${MONTHS_SHORT[base.getMonth()]} – ${end.getDate()} ${MONTHS_SHORT[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+// ===== SCHEDULE LIST =====
+const BASE_DATE = new Date(2026,0,12); // Mon Jan 12 2026 (Monday of the week)
+
+function renderDateStrip() {
+  const strip = document.getElementById('date-strip');
+  strip.innerHTML = '';
+  for(let i=0;i<7;i++) {
+    const d = new Date(BASE_DATE); d.setDate(d.getDate()+i);
+    const chip = document.createElement('div');
+    chip.className = 'date-chip' + (i===selectedDateIndex?' active':'');
+    chip.innerHTML = `<div class="day-name">${DAYS[d.getDay()]}</div><div class="day-num">${d.getDate()}</div>`;
+    chip.onclick = ()=>{selectedDateIndex=i;renderScheduleList();};
+    strip.appendChild(chip);
+  }
+}
+
+function renderScheduleList() {
+  renderDateStrip();
+  const list = document.getElementById('schedule-list');
+  list.innerHTML = '';
+
+  const items = scheduleItems.filter(s => {
+    if(s.dayIndex !== selectedDateIndex) return false;
+    if(calViewTab === 'CLASS') return s.category === 'CLASS';
+    if(calViewTab === 'UNI_EVENT') return s.category === 'UNI_EVENT';
+    if(calViewTab === 'MY') {
+      // only user-added (not CLASS, not UNI_EVENT)
+      const isUserAdded = s.category !== 'CLASS' && s.category !== 'UNI_EVENT';
+      if(!isUserAdded) return false;
+      if(mySubFilter === 'ALL') return true;
+      return s.category === mySubFilter;
+    }
+    // ALL: show everything
+    return true;
+  });
+
+  if(items.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">ไม่มีรายการในวันนี้</div>';
+    return;
+  }
+
+  items.sort((a,b) => a.startH - b.startH);
+
+  // Group header labels per category when tab = ALL
+  let lastSectionCat = null;
+
+  items.forEach(item => {
+    // Section divider in ALL view
+    if(calViewTab === 'ALL') {
+      const sectionLabel = item.category === 'CLASS' ? '📚 ตารางเรียน'
+        : item.category === 'UNI_EVENT' ? '🎓 กิจกรรมมหาวิทยาลัย'
+        : '➕ กิจกรรมของฉัน';
+      if(sectionLabel !== lastSectionCat) {
+        const sep = document.createElement('div');
+        sep.style.cssText = 'font-size:11px;font-weight:700;color:var(--text-muted);padding:10px 20px 4px;text-transform:uppercase;letter-spacing:0.5px;font-family:"Sarabun",sans-serif;';
+        sep.textContent = sectionLabel;
+        list.appendChild(sep);
+        lastSectionCat = sectionLabel;
+      }
+    }
+
+    const endH = item.startH + item.durationMin / 60;
+    const fmtH = h => `${Math.floor(h).toString().padStart(2,'0')}:${((h%1)*60).toFixed(0).toString().padStart(2,'0')}`;
+
+    const card = document.createElement('div');
+    const bgClass = item.category === 'CLASS' ? 'class-card'
+      : item.category === 'UNI_EVENT' ? 'uni-event-card'
+      : item.category === 'ACTIVITY' ? 'activity-card'
+      : item.category === 'SPORT' ? 'sport-card' : '';
+    card.className = `sched-card ${bgClass}`;
+    card.style.borderLeft = `4px solid ${item.color}`;
+    card.style.paddingLeft = '14px';
+
+    const tagLabel = item.category === 'CLASS'
+      ? (item.type === 'LAB' ? 'LAB' : 'LECTURE')
+      : item.category === 'UNI_EVENT' ? 'MFU EVENT'
+      : item.category;
+    const tagColor = item.category === 'CLASS'
+      ? (item.type === 'LAB' ? '#F07030' : '#8B6914')
+      : item.category === 'UNI_EVENT' ? '#8B1A2B'
+      : item.category === 'ACTIVITY' ? '#1A4A8A' : '#7A3010';
+    const tagBg = item.category === 'CLASS'
+      ? (item.type === 'LAB' ? '#FFE0D0' : '#FFF3CD')
+      : item.category === 'UNI_EVENT' ? '#FFE4E8'
+      : item.category === 'ACTIVITY' ? '#E3F0FF' : '#FFE0D0';
+
+    card.innerHTML = `
+      <div style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;color:${tagColor};background:${tagBg};margin-bottom:4px">${tagLabel}</div>
+      <div class="sched-name">${item.name}</div>
+      <div class="sched-location"><span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>${item.location}</div>
+      <div class="sched-duration">${fmtH(item.startH)} – ${fmtH(endH)} · ${item.durationMin} min</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+// ===== VIEW TAB (CLASS / UNI_EVENT / MY / ALL) =====
+function setCalViewTab(tab) {
+  calViewTab = tab;
+  mySubFilter = 'ALL'; // reset sub-filter when switching tabs
+  // Update schedule tabs
+  ['CLASS','UNI_EVENT','MY','ALL'].forEach(t => {
+    const el = document.getElementById('vtab-'+t);
+    if(el) el.classList.toggle('active', t===tab);
+    const cel = document.getElementById('cvtab-'+t);
+    if(cel) cel.classList.toggle('active', t===tab);
+  });
+  // Show/hide sub-filter bar
+  const subBar = document.getElementById('my-sub-filter');
+  if(subBar) subBar.style.display = tab === 'MY' ? 'block' : 'none';
+  // Reset sub-chip active state
+  ['ALL','SPORT','ACTIVITY','STUDY'].forEach(s => {
+    const chip = document.getElementById('sub-'+s);
+    if(chip) chip.classList.toggle('active', s === 'ALL');
+  });
+  if(currentScreen === 'screen-schedule') renderScheduleList();
+  if(currentScreen === 'screen-calendar') renderCalendar();
+}
+
+function setMySubFilter(sub) {
+  mySubFilter = sub;
+  ['ALL','SPORT','ACTIVITY','STUDY'].forEach(s => {
+    const chip = document.getElementById('sub-'+s);
+    if(chip) chip.classList.toggle('active', s === sub);
+  });
+  renderScheduleList();
+}
+
+// ===== ADD FORM =====
+function resetForm() {
+  document.getElementById('input-name').value = '';
+  // Sync pickedDate to currently selected schedule day
+  pickedDate = new Date(BASE_DATE);
+  pickedDate.setDate(pickedDate.getDate() + selectedDateIndex);
+  pickerYear = pickedDate.getFullYear();
+  pickerMonth = pickedDate.getMonth();
+  pickerDay = pickedDate.getDate();
+  const dayNames = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('add-date-bar').textContent = `${dayNames[pickedDate.getDay()]} · ${MONTHS_SHORT[pickedDate.getMonth()]} ${pickedDate.getDate()}, ${pickedDate.getFullYear()}`;
+  document.getElementById('display-date').textContent = `${MONTHS_SHORT[pickedDate.getMonth()]} ${pickedDate.getDate()}, ${pickedDate.getFullYear()}`;
+  tpHour = 9; tpMin = 0;
+  document.getElementById('display-start').textContent = '09:00';
+  tpHour = 10; tpMin = 0;
+  document.getElementById('display-end').textContent = '10:00';
+  tpHour = 9;
+  selectedCatForm = 'Sport';
+  document.querySelectorAll('.cat-pill').forEach(p => {
+    p.classList.remove('selected');
+    if(p.textContent.trim().includes('Sport')) p.classList.add('selected');
+  });
+  selectedColor = '#4A90D9';
+  document.querySelectorAll('.color-swatch').forEach((s,i) => {
+    s.classList.toggle('selected', i===0);
+  });
+}
+
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCatForm = cat;
+  document.getElementById('add-header-cat').textContent = cat.toUpperCase() + ' ▾';
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = el.style.background;
+}
+
+function triggerDate() {}
+function triggerTimeStart() {}
+function triggerTimeEnd() {}
+function updateDate(v) {}
+function updateStart(v) {}
+function updateEnd(v) {}
+
+// ===== CUSTOM DATE PICKER =====
+let pickerYear = 2026, pickerMonth = 0, pickerDay = 9;
+let pickedDate = new Date(2026, 0, 9);
+
+function openDatePicker() {
+  pickerYear = pickedDate.getFullYear();
+  pickerMonth = pickedDate.getMonth();
+  pickerDay = pickedDate.getDate();
+  renderPickerCalendar();
+  const m = document.getElementById('date-picker-modal');
+  m.style.display = 'flex';
+}
+function closeDatePicker() {
+  document.getElementById('date-picker-modal').style.display = 'none';
+}
+function confirmDate() {
+  pickedDate = new Date(pickerYear, pickerMonth, pickerDay);
+  document.getElementById('display-date').textContent =
+    `${MONTHS_SHORT[pickedDate.getMonth()]} ${pickedDate.getDate()}, ${pickedDate.getFullYear()}`;
+  // Sync dayIndex
+  const diffMs = pickedDate - BASE_DATE;
+  const diffD = Math.round(diffMs / 86400000);
+  if(diffD >= 0 && diffD <= 6) selectedDateIndex = diffD;
+  closeDatePicker();
+}
+function changePickerMonth(dir) {
+  pickerMonth += dir;
+  if(pickerMonth > 11) { pickerMonth = 0; pickerYear++; }
+  if(pickerMonth < 0)  { pickerMonth = 11; pickerYear--; }
+  renderPickerCalendar();
+}
+function renderPickerCalendar() {
+  document.getElementById('picker-month-label').textContent =
+    `${['January','February','March','April','May','June','July','August','September','October','November','December'][pickerMonth]} ${pickerYear}`;
+  const grid = document.getElementById('picker-days-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(pickerYear, pickerMonth, 1).getDay();
+  const daysInMonth = new Date(pickerYear, pickerMonth + 1, 0).getDate();
+  for(let i = 0; i < firstDay; i++) {
+    grid.innerHTML += `<div></div>`;
+  }
+  for(let d = 1; d <= daysInMonth; d++) {
+    const isSelected = d === pickerDay && pickerMonth === pickedDate.getMonth() && pickerYear === pickedDate.getFullYear();
+    const isToday = d === 9 && pickerMonth === 0 && pickerYear === 2026;
+    const bgStyle = isSelected ? `background:var(--crimson);color:#fff;border-radius:50%;` :
+                    isToday    ? `background:rgba(139,26,43,0.12);border-radius:50%;color:var(--crimson);font-weight:700;` : '';
+    grid.innerHTML += `<div onclick="selectPickerDay(${d})" style="cursor:pointer;padding:7px 0;font-size:13px;font-weight:${isSelected?700:500};${bgStyle}">${d}</div>`;
+  }
+}
+function selectPickerDay(d) {
+  pickerDay = d;
+  renderPickerCalendar();
+}
+
+// ===== CUSTOM TIME PICKER =====
+let tpHour = 9, tpMin = 0, tpTarget = 'start';
+
+function openTimePicker(target) {
+  tpTarget = target;
+  const txt = document.getElementById(target === 'start' ? 'display-start' : 'display-end').textContent;
+  const parts = txt.split(':');
+  tpHour = parseInt(parts[0]) || 9;
+  tpMin = parseInt(parts[1]) || 0;
+  document.getElementById('time-picker-title').textContent = target === 'start' ? 'Start Time' : 'End Time';
+  refreshTimeDisplay();
+  document.getElementById('time-picker-modal').style.display = 'flex';
+}
+function closeTimePicker() {
+  document.getElementById('time-picker-modal').style.display = 'none';
+}
+function confirmTime() {
+  const str = `${String(tpHour).padStart(2,'0')}:${String(tpMin).padStart(2,'0')}`;
+  document.getElementById(tpTarget === 'start' ? 'display-start' : 'display-end').textContent = str;
+  closeTimePicker();
+}
+function adjustTime(part, delta) {
+  if(part === 'h') {
+    tpHour = (tpHour + delta + 24) % 24;
+  } else {
+    tpMin = (tpMin + delta + 60) % 60;
+  }
+  refreshTimeDisplay();
+}
+function refreshTimeDisplay() {
+  const h = String(tpHour).padStart(2,'0');
+  const m = String(tpMin).padStart(2,'0');
+  document.getElementById('tp-hour').textContent = h;
+  document.getElementById('tp-min').textContent = m;
+  document.getElementById('time-preview').textContent = `${h}:${m}`;
+}
+
+function saveRecord() {
+  const name = document.getElementById('input-name').value.trim();
+  if(!name) { showToast('Please enter an activity name'); return; }
+  const startText = document.getElementById('display-start').textContent;
+  const startH = parseInt(startText.split(':')[0]) + parseInt(startText.split(':')[1])/60;
+  const endText = document.getElementById('display-end').textContent;
+  const endH = parseInt(endText.split(':')[0]) + parseInt(endText.split(':')[1])/60;
+  const durationMin = Math.round((endH - startH)*60);
+
+  // Map pickedDate to dayIndex (0=Mon … 6=Sun relative to BASE_DATE which is a Monday)
+  const diffMs = pickedDate - BASE_DATE;
+  const diffD  = Math.round(diffMs / 86400000);
+  let dayIdx = (diffD >= 0 && diffD <= 6) ? diffD : selectedDateIndex;
+
+  // Actual day-of-week for the events (calendar) array
+  const actualDayOfWeek = pickedDate.getDay(); // 0=Sun,1=Mon,...,6=Sat
+
+  // ── Conflict check ────────────────────────────────────────────────────────
+  const newEndH = (endH > startH) ? endH : startH + 1;
+  const conflict = scheduleItems.find(s => {
+    if (s.dayIndex !== dayIdx) return false;
+    const sEnd = s.startH + (s.durationMin || 60) / 60;
+    return startH < sEnd && newEndH > s.startH;
+  });
+  if (conflict) {
+    const fmtH = h => `${Math.floor(h).toString().padStart(2,'0')}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;
+    const cEnd = conflict.startH + (conflict.durationMin || 60) / 60;
+    showToast(`⚠️ ไม่สามารถเพิ่มได้ เวลาชนกับ "${conflict.name}" (${fmtH(conflict.startH)}–${fmtH(cEnd)})`, 3500);
+    return;
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const newId = Date.now();
+  const catUp = selectedCatForm.toUpperCase();
+
+  // Add to schedule list (date strip view)
+  const newItem = {
+    id: newId,
+    name,
+    category: catUp,
+    location: 'Custom Location',
+    startH,
+    durationMin: durationMin > 0 ? durationMin : 60,
+    color: selectedColor,
+    dayIndex: dayIdx,
+  };
+  scheduleItems.push(newItem);
+
+  // Add to calendar events (weekly grid view)
+  events.push({
+    id: newId + 1,
+    name,
+    category: catUp,
+    type: catUp,
+    dayOfWeek: actualDayOfWeek,
+    startH,
+    endH: (endH > startH) ? endH : startH + 1,
+    color: selectedColor,
+    location: 'Custom'
+  });
+
+  showToast(`✅ บันทึก "${name}" สำเร็จ!`);
+
+  if(catUp === 'UNIVERSITY') {
+    const uniSubRadio = document.querySelector('input[name="uni-sub"]:checked');
+    const uniType = uniSubRadio ? uniSubRadio.value : 'OTHER';
+    uniActivities.push({
+      id: 'u_' + newId,
+      name,
+      type: uniType,
+      done: true,
+      location: 'Custom Location',
+      date: document.getElementById('display-date').textContent,
+      credits: 1
+    });
+  }
+  selectedDateIndex = dayIdx;
+  setTimeout(() => goTo('screen-schedule'), 900);
+}
+
+// ===== ANALYTICS =====
+function renderAnalytics() {
+  // Count by actual category in scheduleItems
+  const catColors = {
+    CLASS:      { color: '#FFD580', label: 'Class' },
+    UNI_EVENT:  { color: '#8B1A2B', label: 'University' },
+    SPORT:      { color: '#F07030', label: 'Sport' },
+    ACTIVITY:   { color: '#4A90D9', label: 'Activity' },
+    STUDY:      { color: '#9B59B6', label: 'Study' },
+    UNIVERSITY: { color: '#8B1A2B', label: 'University' },
+  };
+  const counts = {};
+  const mins = {};
+  const dayMins = [0,0,0,0,0,0,0];
+
+  scheduleItems.forEach(s => {
+    const cat = s.category || 'ACTIVITY';
+    counts[cat] = (counts[cat]||0) + 1;
+    mins[cat]   = (mins[cat]||0)   + (s.durationMin||0);
+    if(s.dayIndex >= 0 && s.dayIndex <= 6) dayMins[s.dayIndex] += (s.durationMin||0);
+  });
+
+  const total = Object.values(mins).reduce((a,b)=>a+b,0);
+  const classCount = counts['CLASS']||0;
+  const uniCount   = (counts['UNI_EVENT']||0) + (counts['UNIVERSITY']||0);
+  const sportCount = counts['SPORT']||0;
+  const actCount   = counts['ACTIVITY']||0;
+
+  document.getElementById('an-sport-count').textContent    = sportCount;
+  document.getElementById('an-activity-count').textContent = actCount;
+  document.getElementById('an-study-count').textContent    = classCount;
+  document.getElementById('an-total-min').textContent      = total;
+
+  // Update compact MFU bar
+  const totalDoneU   = uniActivities.filter(a=>a.done).length;
+  const overallPctU  = Math.round((totalDoneU/uniActivities.length)*100);
+  const cBar = document.getElementById('mfu-compact-bar');
+  const cPct = document.getElementById('mfu-compact-pct');
+  if(cBar) cBar.style.width = overallPctU + '%';
+  if(cPct) cPct.textContent = overallPctU + '%';
+
+  // Pie chart — only show categories that have data
+  const pie = document.getElementById('pie-chart');
+  const legend = document.getElementById('pie-legend');
+  pie.innerHTML = ''; legend.innerHTML = '';
+  const cx=18, cy=18, r=14;
+  let startAngle = -Math.PI/2;
+
+  // Merge UNI_EVENT + UNIVERSITY into one
+  const pieData = {};
+  Object.entries(mins).forEach(([cat, m]) => {
+    if(m === 0) return;
+    const key = (cat === 'UNIVERSITY') ? 'UNI_EVENT' : cat;
+    pieData[key] = (pieData[key]||0) + m;
+  });
+
+  Object.entries(pieData).forEach(([cat, m]) => {
+    const meta = catColors[cat] || { color: '#aaa', label: cat };
+    const pct  = total > 0 ? m/total : 0;
+    if(pct === 0) return;
+    const angle = pct * 2 * Math.PI;
+    const x1 = cx + r*Math.cos(startAngle), y1 = cy + r*Math.sin(startAngle);
+    const x2 = cx + r*Math.cos(startAngle+angle), y2 = cy + r*Math.sin(startAngle+angle);
+    const large = angle > Math.PI ? 1 : 0;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',`M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+    path.setAttribute('fill', meta.color);
+    pie.appendChild(path);
+    startAngle += angle;
+    legend.innerHTML += `<div class="pie-leg-item"><div class="pie-leg-dot" style="background:${meta.color}"></div><div class="pie-leg-label">${meta.label}</div><div class="pie-leg-pct">${Math.round(pct*100)}%</div></div>`;
+  });
+  const hole = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  hole.setAttribute('cx',cx); hole.setAttribute('cy',cy); hole.setAttribute('r',7); hole.setAttribute('fill','#fff');
+  pie.appendChild(hole);
+
+  // Bar chart
+  const bar = document.getElementById('bar-chart');
+  bar.innerHTML = '';
+  const maxMin = Math.max(...dayMins, 1);
+  DAYS.forEach((day, i) => {
+    const pct = Math.round((dayMins[i]/maxMin)*100);
+    bar.innerHTML += `<div class="bar-row">
+      <div class="bar-label">${day.substring(0,2)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${i===selectedDateIndex?'var(--crimson)':'#4A90D9'}"><span>${dayMins[i]>0?dayMins[i]+'':''}</span></div></div>
+      <div class="bar-total">${dayMins[i]}m</div>
+    </div>`;
+  });
+
+  renderMFUProgress();
+  renderActList('MAIN_UNI');
+}
+
+let currentActTab = 'MAIN_UNI';
+function setActTab(type) {
+  currentActTab = type;
+  document.querySelectorAll('.act-tab').forEach(btn => {
+    const isActive = btn.id === 'tab-' + type;
+    btn.style.background = isActive ? 'var(--crimson)' : '#fff';
+    btn.style.color = isActive ? '#fff' : 'var(--text)';
+    btn.style.border = isActive ? 'none' : '1.5px solid var(--border)';
+  });
+  renderActList(type);
+}
+
+function renderActList(type) {
+  const container = document.getElementById('act-list-content');
+  if(!container) return;
+  const items = uniActivities.filter(a => a.type === type);
+  if(items.length === 0) { container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">No activities in this category yet</div>'; return; }
+  container.innerHTML = '';
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.style.cssText = `display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);`;
+    div.innerHTML = `
+      <div onclick="toggleUniActivity('${item.id}')" style="width:24px;height:24px;border-radius:8px;border:2px solid ${item.done?'var(--crimson)':'var(--border)'};background:${item.done?'var(--crimson)':'#fff'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.15s">
+        ${item.done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700;color:${item.done?'var(--text)':'var(--text)'};text-decoration:${item.done?'none':'none'}">${item.name}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${item.location} · ${item.date}</div>
+      </div>
+      <div style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;background:${item.done?'#E8F5E9':'var(--bg)'};color:${item.done?'#2E7D32':'var(--text-muted)'};">${item.done?'✓ Done':'Pending'}</div>
+    `;
+    container.appendChild(div);
+  });
+  // Remove last border
+  if(container.lastChild) container.lastChild.style.borderBottom = 'none';
+}
+
+function toggleUniActivity(id) {
+  const item = uniActivities.find(a => a.id === id);
+  if(item) {
+    item.done = !item.done;
+    renderActList(currentActTab);
+    // Re-render progress
+    const prog = document.getElementById('mfu-progress-section');
+    if(prog) renderMFUProgress();
+  }
+}
+
+function renderMFUProgress() {
+  const prog = document.getElementById('mfu-progress-section');
+  if(!prog) return;
+  prog.innerHTML = '';
+  Object.entries(MFU_TARGETS).forEach(([key, meta]) => {
+    const done = uniActivities.filter(a => a.type === key && a.done).length;
+    const pct  = Math.min(100, Math.round((done / meta.target) * 100));
+    prog.innerHTML += `
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;font-weight:700;color:var(--text)">${meta.label}</span>
+          <span style="font-size:12px;font-weight:700;color:${meta.color}">${done}/${meta.target} · ${pct}%</span>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;height:10px;overflow:hidden">
+          <div style="height:100%;border-radius:8px;background:${meta.color};width:${pct}%;transition:width 0.6s ease"></div>
+        </div>
+      </div>`;
+  });
+  const totalDone = uniActivities.filter(a=>a.done).length;
+  const totalTarget = uniActivities.length;
+  const overallPct = Math.round((totalDone/totalTarget)*100);
+  prog.innerHTML += `
+    <div style="margin-top:4px;padding-top:14px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:700;color:var(--text)">Overall MFU Progress</span>
+        <span style="font-size:13px;font-weight:700;color:var(--crimson)">${overallPct}%</span>
+      </div>
+      <div style="background:var(--bg);border-radius:10px;height:14px;overflow:hidden">
+        <div style="height:100%;border-radius:10px;background:linear-gradient(90deg,var(--crimson-light),var(--crimson-dark));width:${overallPct}%;transition:width 0.6s ease"></div>
+      </div>
+    </div>`;
+}
+
+// ===== ACHIEVEMENT =====
+function renderAchievement() {
+  // --- Compute real stats ---
+  const totalItems    = scheduleItems.length;
+  const uniDone       = uniActivities.filter(a=>a.done).length;
+  const uniTotal      = uniActivities.length;
+  const uniPct        = Math.round((uniDone/uniTotal)*100);
+  const classCount    = scheduleItems.filter(s=>s.category==='CLASS').length;
+  const uniEventCount = scheduleItems.filter(s=>s.category==='UNI_EVENT'||s.category==='UNIVERSITY').length;
+  const sportCount    = scheduleItems.filter(s=>s.category==='SPORT').length;
+  const actCount      = scheduleItems.filter(s=>s.category==='ACTIVITY').length;
+
+  // --- Define badge definitions ---
+  const BADGE_DEFS = [
+    {
+      id:'first_act',   name:'First Step',    sub:'Added first activity',
+      color:'#F5A623',  check: () => totalItems >= 1,
+      svgPath:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>'
+    },
+    {
+      id:'uni_start',   name:'University Life', sub:'Completed 1 MFU activity',
+      color:'#8B1A2B',  check: () => uniDone >= 1,
+      svgPath:'<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'
+    },
+    {
+      id:'class_hero',  name:'Class Hero',    sub:'Attending all 8 classes',
+      color:'#FFD580',  check: () => classCount >= 8,
+      svgPath:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>'
+    },
+    {
+      id:'uni_5',       name:'MFU Citizen',   sub:'Completed 5 MFU activities',
+      color:'#C4253C',  check: () => uniDone >= 5,
+      svgPath:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+    },
+    {
+      id:'sport_go',    name:'Sport Spirit',  sub:'Added 1+ sport activity',
+      color:'#F07030',  check: () => sportCount >= 1,
+      svgPath:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
+    },
+    {
+      id:'organizer',   name:'Organizer',     sub:'Took organizer role',
+      color:'#2ECC71',  check: () => uniActivities.some(a=>a.type==='ORGANIZER'&&a.done),
+      svgPath:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>'
+    },
+    {
+      id:'identity',    name:'Identity',      sub:'Completed 2 identity activities',
+      color:'#9B59B6',  check: () => uniActivities.filter(a=>a.type==='IDENTITY'&&a.done).length >= 2,
+      svgPath:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'
+    },
+    {
+      id:'uni_all',     name:'MFU Champion',  sub:'100% MFU requirements met',
+      color:'#F5A623',  check: () => uniPct >= 100,
+      svgPath:'<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>'
+    },
+  ];
+
+  const earned = BADGE_DEFS.filter(b=>b.check());
+  const locked = BADGE_DEFS.filter(b=>!b.check());
+
+  // --- Update header stats ---
+  document.getElementById('ach-badges-count').textContent = earned.length;
+  document.getElementById('ach-total-acts').textContent   = totalItems;
+  document.getElementById('ach-mfu-pct').textContent      = uniPct + '%';
+
+  // --- MFU progress card ---
+  document.getElementById('ach-mfu-fraction').textContent = `${uniDone}/${uniTotal}`;
+  document.getElementById('ach-mfu-sub').textContent      = uniPct >= 100
+    ? '🎉 All requirements complete!'
+    : `${uniTotal - uniDone} activities remaining to complete all requirements`;
+
+  // --- Render badge grid ---
+  const grid = document.getElementById('badge-grid-container');
+  grid.innerHTML = '';
+  BADGE_DEFS.forEach(b => {
+    const isDone = b.check();
+    grid.innerHTML += `
+      <div class="badge-card${isDone?'':' locked'}">
+        ${!isDone ? '<div class="badge-locked-icon"><svg width="8" height="8" viewBox="0 0 24 24" fill="#999" stroke="none"><path d="M18 11H6a2 2 0 00-2 2v7a2 2 0 002 2h12a2 2 0 002-2v-7a2 2 0 00-2-2zM12 3a4 4 0 014 4v4H8V7a4 4 0 014-4z"/></svg></div>' : ''}
+        <div class="badge-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${isDone?b.color:'#bbb'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b.svgPath}</svg>
+        </div>
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-sub">${b.sub}</div>
+      </div>`;
+  });
+
+  // --- Recent activities from scheduleItems (last 5) ---
+  const catMeta = {
+    CLASS:      { label:'Class',       color:'#FFD580', bg:'linear-gradient(145deg,#F5D060,#D4A800)' },
+    UNI_EVENT:  { label:'University',  color:'#8B1A2B', bg:'linear-gradient(145deg,var(--crimson-light),var(--crimson-dark))' },
+    SPORT:      { label:'Sport',       color:'#F07030', bg:'linear-gradient(145deg,#F07030,#E05020)' },
+    ACTIVITY:   { label:'Activity',    color:'#4A90D9', bg:'linear-gradient(145deg,#4A90D9,#2D70C0)' },
+    STUDY:      { label:'Study',       color:'#9B59B6', bg:'linear-gradient(145deg,#9B59B6,#7D3C98)' },
+    UNIVERSITY: { label:'University',  color:'#8B1A2B', bg:'linear-gradient(145deg,var(--crimson-light),var(--crimson-dark))' },
+  };
+  const recent = [...scheduleItems].slice(-5).reverse();
+  const recentList = document.getElementById('ach-recent-list');
+  recentList.innerHTML = '';
+  const DAYS_LABEL = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const BASE = new Date(2026,0,12); // Mon Jan 12
+
+  recent.forEach(item => {
+    const meta = catMeta[item.category] || { label: item.category, color:'#888', bg:'#eee' };
+    const pts  = item.category==='CLASS' ? item.durationMin : item.category==='UNI_EVENT'||item.category==='UNIVERSITY' ? 100 : 50;
+    const dayDate = new Date(BASE); dayDate.setDate(dayDate.getDate() + (item.dayIndex||0));
+    const dateStr = `${DAYS_LABEL[dayDate.getDay()]} Jan ${dayDate.getDate()}`;
+    recentList.innerHTML += `
+      <div style="background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)">
+        <div style="width:38px;height:38px;border-radius:12px;background:${meta.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            ${item.category==='CLASS'?'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>':
+              item.category==='SPORT'?'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>':
+              '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'}
+          </svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:1px">${meta.label} · ${item.durationMin} min · ${dateStr}</div>
+        </div>
+        <div style="font-size:11px;color:#2ECC71;font-weight:700;flex-shrink:0">+${pts} pts</div>
+      </div>`;
+  });
+}
+
+// ===== AI ASSISTANT =====
+let aiMessages = [];
+let aiLoading = false;
+
+function initAI() {
+  if(aiMessages.length === 0) {
+    aiMessages = [{
+      role:'assistant',
+      content:`สวัสดีครับ! ผมคือ **MFU AI Assistant** 🎓\n\nผมช่วยได้หลายอย่างครับ:\n• **เพิ่มกิจกรรมในตาราง** — บอกประเภทและวัน ผมจะเพิ่มให้เลย\n• **จัดตารางใหม่** — แนะนำตารางที่สมดุลระหว่างเรียน กีฬา และกิจกรรม\n• **วิเคราะห์เวลาว่าง** — บอกช่วงเวลาที่ควรใช้ประโยชน์\n• **ติดตามกิจกรรม MFU** — แนะนำกิจกรรมที่ยังขาด\n\nลองพิมพ์ถาม หรือกดปุ่มฟีเจอร์ด้านบนได้เลยครับ 😊`
+    }];
+    renderAIChat();
+  }
+}
+
+function clearAIChat() {
+  aiMessages = [];
+  initAI();
+}
+
+function renderAIChat() {
+  const container = document.getElementById('ai-messages');
+  if(!container) return;
+  container.innerHTML = '';
+  aiMessages.forEach(msg => {
+    const isUser = msg.role === 'user';
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = `display:flex;justify-content:${isUser?'flex-end':'flex-start'};margin-bottom:10px;align-items:flex-end;gap:8px;`;
+
+    if(!isUser) {
+      const av = document.createElement('div');
+      av.style.cssText = `width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--crimson-light),var(--crimson-dark));display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-bottom:2px;`;
+      av.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      wrapper.appendChild(av);
+    }
+
+    const bubble = document.createElement('div');
+    bubble.style.cssText = `max-width:78%;padding:11px 14px;border-radius:${isUser?'18px 18px 4px 18px':'18px 18px 18px 4px'};background:${isUser?'linear-gradient(135deg,var(--crimson-light),var(--crimson-dark))':'#fff'};color:${isUser?'#fff':'var(--text)'};font-size:13px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,0.08);font-family:'Sarabun',sans-serif;`;
+
+    let html = (msg.content||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    bubble.innerHTML = html;
+
+    if(msg.actionData) {
+      const items = msg.actionData;
+      const card = document.createElement('div');
+      card.className = 'ai-action-card';
+      card.innerHTML = `<div class="action-title">✨ กิจกรรมที่แนะนำให้เพิ่ม</div>` +
+        items.map((it,i)=>`<div style="padding:5px 0;border-bottom:1px solid #FFE0A0;${i===items.length-1?'border:none':''}">${it.emoji||'🏃'} <strong>${it.name}</strong> — ${it.day} ${it.time} (${it.duration}นาที)</div>`).join('') +
+        `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+          <button class="ai-action-btn" onclick='confirmAddActivities(${JSON.stringify(items).replace(/'/g,"&#39;")})'>✅ เพิ่มทั้งหมดในตาราง</button>
+          <button class="ai-action-btn secondary" onclick='pickAddActivities(${JSON.stringify(items).replace(/'/g,"&#39;")})'>เลือกเพิ่มทีละรายการ</button>
+        </div>`;
+      bubble.appendChild(card);
+    }
+
+    wrapper.appendChild(bubble);
+    container.appendChild(wrapper);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+// Helper: format decimal hours → "HH:MM"
+function fmtDecH(h) {
+  return String(Math.floor(h)).padStart(2,'0') + ':' + String(Math.round((h % 1) * 60)).padStart(2,'0');
+}
+
+// Helper: check if a candidate slot conflicts with existing scheduleItems on the same day
+function checkConflict(dayIndex, startDecimal, endDecimal) {
+  return scheduleItems.find(s => {
+    if (s.dayIndex !== dayIndex) return false;
+    const sEnd = s.startH + (s.durationMin || 60) / 60;
+    return startDecimal < sEnd && endDecimal > s.startH;
+  }) || null;
+}
+
+// Helper: find a free slot of at least [durMin] minutes on [dayIndex], searching after [preferH]
+function findFreeSlot(dayIndex, durMin, preferH) {
+  const durH = durMin / 60;
+  const busy = scheduleItems
+    .filter(s => s.dayIndex === dayIndex)
+    .map(s => ({ start: s.startH, end: s.startH + (s.durationMin || 60) / 60 }))
+    .sort((a,b) => a.start - b.start);
+
+  // Try slots starting from preferH (or 7:00 if not set), scan up to 22:00
+  const candidates = [preferH || 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+  for (const cStart of candidates) {
+    if (cStart < 6 || cStart + durH > 22) continue;
+    const cEnd = cStart + durH;
+    const hasConflict = busy.some(b => cStart < b.end && cEnd > b.start);
+    if (!hasConflict) return cStart;
+  }
+  return null; // no free slot found
+}
+
+function confirmAddActivities(items) {
+  const dowMap = {
+    'อาทิตย์':0,'จันทร์':1,'อังคาร':2,'พุธ':3,'พฤหัส':4,'ศุกร์':5,'เสาร์':6,
+    'Sun':0,'Mon':1,'Tue':2,'Wed':3,'Thu':4,'Fri':5,'Sat':6
+  };
+
+  const dowToDayIndex = {};
+  for(let i = 0; i < 7; i++) {
+    const d = new Date(BASE_DATE);
+    d.setDate(d.getDate() + i);
+    dowToDayIndex[d.getDay()] = i;
+  }
+
+  let added = 0;
+  const skipped = [];     // {it, conflict} — items that were blocked
+
+  items.forEach(it => {
+    const dow = dowMap[it.day] !== undefined ? dowMap[it.day] : 1;
+    const dayIndex = dowToDayIndex[dow] !== undefined ? dowToDayIndex[dow] : 0;
+    const durMin = it.duration || 60;
+    const timeParts = (it.time || '08:00').split(':');
+    const startDecimal = parseInt(timeParts[0]) + (parseInt(timeParts[1] || 0) / 60);
+    const endDecimal   = startDecimal + durMin / 60;
+
+    // ── Conflict check ────────────────────────────────────────────────────
+    const conflict = checkConflict(dayIndex, startDecimal, endDecimal);
+    if (conflict) {
+      skipped.push({ it, conflict, dayIndex, durMin, startDecimal });
+      return;
+    }
+    // ─────────────────────────────────────────────────────────────────────
+
+    const newId = Date.now() + added;
+    events.push({
+      id: newId, name: it.name,
+      category: it.category || 'SPORT', type: it.type || 'SPORT',
+      dayOfWeek: dow,
+      startH: startDecimal, endH: endDecimal,
+      color: it.color || '#F07030', location: it.location || 'MFU Campus'
+    });
+    scheduleItems.push({
+      id: newId, name: it.name,
+      category: it.category || 'SPORT', type: it.type || 'SPORT',
+      dayIndex, startH: startDecimal, durationMin: durMin,
+      color: it.color || '#F07030', location: it.location || 'MFU Campus'
+    });
+    added++;
+  });
+
+  renderCalendar();
+  renderScheduleList();
+
+  // ── Build AI feedback message ─────────────────────────────────────────
+  let reply = '';
+  if (added > 0) {
+    reply += `✅ เพิ่ม **${added} กิจกรรม** ในตารางเรียบร้อยแล้วครับ! 📅`;
+  }
+  if (skipped.length > 0) {
+    const details = skipped.map(({ it, conflict, dayIndex, durMin, startDecimal }) => {
+      const cEnd = conflict.startH + (conflict.durationMin || 60) / 60;
+      // Suggest an alternative free slot on the same day
+      const altStart = findFreeSlot(dayIndex, durMin, startDecimal);
+      const altTxt = altStart !== null
+        ? ` → แนะนำ **${fmtDecH(altStart)}–${fmtDecH(altStart + durMin/60)}** แทนครับ`
+        : ' → ไม่มีช่วงว่างในวันนั้นแล้วครับ';
+      return `• **${it.name}** (${it.day} ${it.time}) — ชนกับ "${conflict.name}" ${fmtDecH(conflict.startH)}–${fmtDecH(cEnd)}${altTxt}`;
+    }).join('\n');
+    reply += (added > 0 ? '\n\n' : '') +
+      `⚠️ เพิ่มไม่ได้ **${skipped.length} รายการ** เวลาชนกับกิจกรรมที่มีอยู่แล้ว:\n${details}`;
+  }
+
+  if (added > 0) showToast(`✅ เพิ่ม ${added} กิจกรรมแล้ว!`);
+  else if (skipped.length > 0) showToast('⚠️ เวลาชนกัน ดูคำแนะนำในแชทครับ', 3500);
+
+  aiMessages.push({ role: 'assistant', content: reply });
+  renderAIChat();
+}
+
+function pickAddActivities(items) {
+  if(items && items.length > 0) confirmAddActivities([items[0]]);
+}
+
+// ===== MOCK AI ENGINE (Offline) =====
+function mockAIReply(text) {
+  const t = text.toLowerCase();
+
+  // --- Context helpers ---
+  const dayNames = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  const freeSlots = [];
+  const busyByDay = {};
+  scheduleItems.forEach(s => {
+    if(!busyByDay[s.dayIndex]) busyByDay[s.dayIndex] = [];
+    busyByDay[s.dayIndex].push({ startH: s.startH, endH: s.startH + (s.durationMin||60)/60 });
+  });
+  for(let di = 0; di < 7; di++) {
+    const busy = (busyByDay[di]||[]).sort((a,b)=>a.startH-b.startH);
+    const d = new Date(BASE_DATE); d.setDate(d.getDate()+di);
+    const dayLabel = dayNames[d.getDay()];
+    let prev = 8;
+    busy.forEach(b => { if(b.startH - prev >= 1) freeSlots.push({day:di, dayLabel, start:prev, end:Math.floor(b.startH)}); prev = Math.ceil(b.endH); });
+    if(prev <= 17) freeSlots.push({day:di, dayLabel, start:prev, end:17});
+  }
+
+  const uniDoneCount = uniActivities.filter(a=>a.done).length;
+  const uniPending = uniActivities.filter(a=>!a.done);
+  const totalItems = scheduleItems.length;
+
+  // ── Helper: build a suggested activity using a real free slot ──────────────
+  // sportTemplates: preferred day (dayIndex), duration, name, etc.
+  const dowToDayIndex2 = {};
+  for(let i = 0; i < 7; i++) {
+    const dd = new Date(BASE_DATE); dd.setDate(dd.getDate()+i);
+    dowToDayIndex2[dd.getDay()] = i;
+  }
+  // Convert a dayIndex + startH → Thai day name + "HH:MM" time string
+  function slotToItem(name, dayIndex, startH, durMin, category, color, location, emoji) {
+    const dd = new Date(BASE_DATE); dd.setDate(dd.getDate() + dayIndex);
+    const thaiDay = dayNames[dd.getDay()];
+    const hh = String(Math.floor(startH)).padStart(2,'0');
+    const mm = String(Math.round((startH % 1) * 60)).padStart(2,'0');
+    return { name, day: thaiDay, time: `${hh}:${mm}`, duration: durMin, category, type: category, color, location, emoji };
+  }
+
+  // Build sport suggestions that actually fit into free slots
+  function buildSportSuggestions() {
+    const candidates = [
+      { name:'วิ่ง',        dayIndexPref:4, preferH:17, dur:60,  color:'#F07030', loc:'สนามกีฬา MFU',      emoji:'🏃' },
+      { name:'ว่ายน้ำ',     dayIndexPref:6, preferH:16, dur:60,  color:'#4A90D9', loc:'สระว่ายน้ำ MFU',    emoji:'🏊' },
+      { name:'ฟุตบอล',      dayIndexPref:1, preferH:17, dur:90,  color:'#F07030', loc:'สนามฟุตบอล MFU',    emoji:'⚽' },
+      { name:'แบดมินตัน',   dayIndexPref:2, preferH:9,  dur:60,  color:'#F07030', loc:'ฮอลล์กีฬา MFU',    emoji:'🏸' },
+      { name:'บาสเก็ตบอล', dayIndexPref:0, preferH:18, dur:60,  color:'#F07030', loc:'สนามกีฬา MFU',      emoji:'🏀' },
+      { name:'โยคะ',        dayIndexPref:3, preferH:7,  dur:45,  color:'#2ECC71', loc:'ห้องออกกำลังกาย MFU',emoji:'🧘' },
+    ];
+    const result = [];
+    for (const c of candidates) {
+      if (result.length >= 4) break;
+      // Try preferred day first, then other days
+      const daysToTry = [c.dayIndexPref, ...[0,1,2,3,4,5,6].filter(d=>d!==c.dayIndexPref)];
+      for (const di of daysToTry) {
+        const freeStart = findFreeSlot(di, c.dur, c.preferH);
+        if (freeStart !== null) {
+          result.push(slotToItem(c.name, di, freeStart, c.dur, 'SPORT', c.color, c.loc, c.emoji));
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  function buildGeneralSuggestions() {
+    const templates = [
+      { name:'อ่านหนังสือ',   dayIndexPref:4, preferH:19, dur:60,  cat:'STUDY',    color:'#9B59B6', loc:'ห้องสมุด MFU',     emoji:'📚' },
+      { name:'ออกกำลังกาย',  dayIndexPref:6, preferH:17, dur:60,  cat:'SPORT',    color:'#F07030', loc:'สนามกีฬา MFU',    emoji:'🏃' },
+      { name:'กิจกรรมชมรม',  dayIndexPref:1, preferH:15, dur:90,  cat:'ACTIVITY', color:'#4A90D9', loc:'MFU Campus',       emoji:'🎭' },
+    ];
+    const result = [];
+    for (const c of templates) {
+      const daysToTry = [c.dayIndexPref, ...[0,1,2,3,4,5,6].filter(d=>d!==c.dayIndexPref)];
+      for (const di of daysToTry) {
+        const freeStart = findFreeSlot(di, c.dur, c.preferH);
+        if (freeStart !== null) {
+          result.push(slotToItem(c.name, di, freeStart, c.dur, c.cat, c.color, c.loc, c.emoji));
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  function buildBalancedSuggestions() {
+    const templates = [
+      { name:'วิ่งเช้า',           dayIndexPref:4, preferH:7,  dur:45,  cat:'SPORT',    color:'#F07030', loc:'สนามกีฬา MFU',         emoji:'🌅' },
+      { name:'ทบทวนบทเรียน',      dayIndexPref:5, preferH:19, dur:90,  cat:'STUDY',    color:'#9B59B6', loc:'ห้องสมุด MFU',          emoji:'📖' },
+      { name:'กิจกรรมนักศึกษา',   dayIndexPref:0, preferH:15, dur:120, cat:'ACTIVITY', color:'#4A90D9', loc:'MFU Campus',            emoji:'🎪' },
+      { name:'ว่ายน้ำ',            dayIndexPref:2, preferH:8,  dur:60,  cat:'SPORT',    color:'#4A90D9', loc:'สระว่ายน้ำ MFU',       emoji:'🏊' },
+    ];
+    const result = [];
+    for (const c of templates) {
+      const daysToTry = [c.dayIndexPref, ...[0,1,2,3,4,5,6].filter(d=>d!==c.dayIndexPref)];
+      for (const di of daysToTry) {
+        const freeStart = findFreeSlot(di, c.dur, c.preferH);
+        if (freeStart !== null) {
+          result.push(slotToItem(c.name, di, freeStart, c.dur, c.cat, c.color, c.loc, c.emoji));
+          break;
+        }
+      }
+    }
+    return result;
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ---- Intent detection ----
+
+  // เพิ่มกิจกรรมกีฬา สัปดาห์นี้ + วิเคราะห์ช่วงว่าง
+  if (/กีฬา.*(สัปดาห์|อาทิตย์)|สัปดาห์.*กีฬา|(เพิ่ม|ใส่).*(กีฬา|sport)/i.test(text)) {
+    const sportSugg = buildSportSuggestions();
+    if (sportSugg.length === 0) {
+      return { reply: 'ตารางของคุณเต็มหมดแล้วครับ 😅 ไม่มีช่วงว่างสำหรับกีฬาเลยในสัปดาห์นี้', actions: null };
+    }
+    const freeDesc = freeSlots.slice(0,3).map(f=>`วัน${f.dayLabel} ${f.start}:00–${f.end}:00`).join(', ');
+    return {
+      reply: `ดูตารางของคุณแล้วครับ 📅 ช่วงว่างที่มี: ${freeDesc || 'ไม่มาก'}\n\nแนะนำกิจกรรมกีฬาในเวลาที่ว่างจริงๆ ครับ 💪`,
+      actions: sportSugg
+    };
+  }
+
+  // เพิ่มกิจกรรม / ใส่ตาราง (ทั่วไป)
+  if (/เพิ่ม|ใส่.*(ตาราง|กิจกรรม)|จัด.*กิจกรรม/i.test(text)) {
+    const sugg = buildGeneralSuggestions();
+    const freeDesc = freeSlots.length > 0 ? `ช่วงว่างที่น่าใช้: วัน${freeSlots[0].dayLabel} ${freeSlots[0].start}:00–${freeSlots[0].end}:00` : 'ตารางเต็มมากเลยครับ';
+    return {
+      reply: `${freeDesc} 🗓️\n\nผมเลือกเวลาที่ว่างจริงๆ ให้แล้วครับ`,
+      actions: sugg.length > 0 ? sugg : null
+    };
+  }
+
+  // วิเคราะห์เวลาว่าง
+  if (/วิเคราะห์|เวลาว่าง|ว่าง|free.?time/i.test(text)) {
+    if(freeSlots.length === 0) {
+      return { reply: 'ตารางของคุณเต็มมากเลยครับ 😅 ลองดูว่ามีกิจกรรมไหนที่ยืดหยุ่นได้บ้างนะครับ', actions: null };
+    }
+    const desc = freeSlots.slice(0,5).map(f=>`• วัน${f.dayLabel}: ${f.start}:00–${f.end}:00 (${f.end-f.start} ชม.)`).join('\n');
+    return { reply: `ช่วงเวลาว่างของคุณสัปดาห์นี้ครับ 🕐\n\n${desc}\n\nแนะนำใช้ช่วงว่างสำหรับออกกำลังกายหรืออ่านหนังสือเพิ่มเติมครับ 💡`, actions: null };
+  }
+
+  // จัดตารางใหม่
+  if (/จัดตาราง|ตารางใหม่|resche/i.test(text)) {
+    const balanced = buildBalancedSuggestions();
+    return { reply: `แนะนำตารางที่สมดุลระหว่างเรียน กีฬา และกิจกรรมครับ ⚖️\n\nเลือกเวลาที่ว่างจริงๆ ให้แล้ว ไม่ชนกับตารางเดิมครับ 😊`, actions: balanced.length > 0 ? balanced : null };
+  }
+
+  // ติดตาม MFU / กิจกรรมค้าง
+  if (/mfu|กิจกรรม.*(มหาวิทยาลัย|คณะ|identity|ผู้จัด)|ค้าง|progress/i.test(text)) {
+    const pendingNames = uniPending.slice(0,3).map(a=>`• ${a.name}`).join('\n') || '• ไม่มีค้างแล้วครับ 🎉';
+    return { reply: `ความคืบหน้ากิจกรรม MFU ของคุณครับ 🎓\n\nทำแล้ว: **${uniDoneCount} กิจกรรม**\n\nที่ยังค้าง:\n${pendingNames}\n\nพยายามเข้าร่วมให้ครบตามที่มหาวิทยาลัยกำหนดด้วยนะครับ 💪`, actions: null };
+  }
+
+  // ถามเกี่ยวกับตาราง / กิจกรรมที่มี
+  if (/ตาราง|กิจกรรม|schedule|มีอะไร/i.test(text)) {
+    const summary = totalItems > 0
+      ? `คุณมีกิจกรรมทั้งหมด **${totalItems} รายการ** สัปดาห์นี้ครับ`
+      : 'ยังไม่มีกิจกรรมในตารางครับ';
+    const sportCount = scheduleItems.filter(s=>s.category==='SPORT').length;
+    const studyCount = scheduleItems.filter(s=>s.category==='STUDY').length;
+    return { reply: `${summary} 📅\n• กีฬา: ${sportCount} รายการ\n• เรียน/Study: ${studyCount} รายการ\n• กิจกรรมอื่น: ${totalItems-sportCount-studyCount} รายการ\n\nต้องการให้ช่วยเพิ่มหรือจัดตารางใหม่ไหมครับ? 😊`, actions: null };
+  }
+
+  // ทักทาย / สวัสดี
+  if (/สวัสดี|หวัดดี|hello|hi\b/i.test(text)) {
+    return { reply: 'สวัสดีครับ! 😊 วันนี้ต้องการให้ช่วยอะไรครับ?\n\n• เพิ่มกิจกรรมในตาราง\n• วิเคราะห์เวลาว่าง\n• ติดตามกิจกรรม MFU\n• จัดตารางใหม่', actions: null };
+  }
+
+  // ขอบคุณ
+  if (/ขอบคุณ|thank|ขอบใจ/i.test(text)) {
+    return { reply: 'ยินดีครับ! 🙏 มีอะไรให้ช่วยเพิ่มเติมได้เลยนะครับ 😊', actions: null };
+  }
+
+  // Default
+  return {
+    reply: `รับทราบครับ 😊 ผมช่วยได้ในเรื่องเหล่านี้ครับ:\n• **เพิ่มกิจกรรม** — บอกประเภทและวัน\n• **วิเคราะห์เวลาว่าง** — ดูช่วงที่ควรใช้\n• **จัดตารางใหม่** — ให้สมดุลขึ้น\n• **ติดตาม MFU** — เช็คกิจกรรมที่ค้าง\n\nลองพิมพ์ใหม่อีกครั้งได้เลยครับ 🎓`,
+    actions: null
+  };
+}
+
+async function sendAIMessage() {
+  if(aiLoading) return;
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  const wrap = document.getElementById('ai-input-wrap');
+  if(wrap) wrap.style.borderColor = 'var(--border)';
+  aiMessages.push({ role:'user', content: text });
+  renderAIChat();
+  aiLoading = true;
+  document.getElementById('ai-send-btn').disabled = true;
+  const typing = document.getElementById('ai-typing');
+  if(typing) typing.style.display = 'block';
+  const msgDiv = document.getElementById('ai-messages');
+  if(msgDiv) msgDiv.scrollTop = msgDiv.scrollHeight;
+
+  // Simulate thinking delay (0.6–1.2s)
+  await new Promise(r => setTimeout(r, 600 + Math.random() * 600));
+
+  const { reply, actions } = mockAIReply(text);
+  const msgObj = { role:'assistant', content: reply };
+  if(actions) msgObj.actionData = actions;
+  aiMessages.push(msgObj);
+
+  aiLoading = false;
+  document.getElementById('ai-send-btn').disabled = false;
+  if(typing) typing.style.display = 'none';
+  renderAIChat();
+}
+
+function quickPrompt(text) {
+  const input = document.getElementById('ai-input');
+  if(input) input.value = text;
+  sendAIMessage();
+}
+
+function showToast(msg, duration) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), duration || 2500);
+}
+
+// ===== GOOGLE CLASSROOM =====
+let classroomFilter = 'ALL';
+let classroomSynced = false;
+
+// Mock assignment data (simulates Google Classroom API response)
+let classroomAssignments = [
+  { id:'ca1', name:'Lab Report: OO Design Patterns', course:'1305104 OO Design', dueDate:'Apr 5, 2026', dueTs: new Date('2026-04-05').getTime(), status:'overdue' },
+  { id:'ca2', name:'สรุป Lecture Week 8', course:'1006135 Eng Comm 2', dueDate:'Apr 8, 2026', dueTs: new Date('2026-04-08').getTime(), status:'submitted' },
+  { id:'ca3', name:'Assignment 3: Recursion', course:'1501114 Math Eng 1', dueDate:'Apr 10, 2026', dueTs: new Date('2026-04-10').getTime(), status:'pending' },
+  { id:'ca4', name:'Project Proposal SE', course:'1305102 Intro SE', dueDate:'Apr 14, 2026', dueTs: new Date('2026-04-14').getTime(), status:'pending' },
+  { id:'ca5', name:'Plant Growth Journal', course:'1410303 Growing Plant', dueDate:'Apr 3, 2026', dueTs: new Date('2026-04-03').getTime(), status:'submitted' },
+  { id:'ca6', name:'Mid-term Essay Draft', course:'1006135 Eng Comm 2', dueDate:'Apr 18, 2026', dueTs: new Date('2026-04-18').getTime(), status:'pending' },
+];
+
+function setClFilter(f) {
+  classroomFilter = f;
+  ['ALL','PENDING','SUBMITTED','OVERDUE'].forEach(id => {
+    const el = document.getElementById('clf-'+id);
+    if(el) el.classList.toggle('active', id === f);
+  });
+  renderClassroom();
+}
+
+function updateClassroomStats() {
+  const total = classroomAssignments.length;
+  const pending = classroomAssignments.filter(a => a.status === 'pending').length;
+  const submitted = classroomAssignments.filter(a => a.status === 'submitted').length;
+  const overdue = classroomAssignments.filter(a => a.status === 'overdue').length;
+  document.getElementById('cl-stat-total').textContent = total;
+  document.getElementById('cl-stat-pending').textContent = pending;
+  document.getElementById('cl-stat-submitted').textContent = submitted;
+  document.getElementById('cl-stat-overdue').textContent = overdue;
+  // Badge on schedule button
+  const badge = document.getElementById('cl-badge');
+  if(badge) badge.style.display = overdue > 0 ? 'block' : 'none';
+}
+
+function renderClassroom() {
+  const body = document.getElementById('classroom-body');
+  if(!body) return;
+  if(!classroomSynced) {
+    body.innerHTML = `<div class="cl-empty-state">
+      <div class="cl-empty-icon">🎓</div>
+      <div class="cl-empty-title">ยังไม่ได้ซิงค์</div>
+      <div class="cl-empty-sub">กดปุ่ม "ซิงค์" เพื่อดึงงานจาก Google Classroom</div>
+    </div>`;
+    return;
+  }
+  const filtered = classroomAssignments.filter(a => {
+    if(classroomFilter === 'ALL') return true;
+    return a.status.toUpperCase() === classroomFilter;
+  });
+  if(!filtered.length) {
+    body.innerHTML = `<div class="cl-empty-state">
+      <div class="cl-empty-icon">✅</div>
+      <div class="cl-empty-title">ไม่มีงานในหมวดนี้</div>
+      <div class="cl-empty-sub">ดีมาก! ไม่มีงานค้างในหมวดที่เลือก</div>
+    </div>`;
+    return;
+  }
+  // Sort by due date
+  filtered.sort((a,b) => a.dueTs - b.dueTs);
+  const statusIcons = { pending:'📝', submitted:'✅', overdue:'🔴' };
+  const statusLabels = { pending:'ยังไม่ส่ง', submitted:'ส่งแล้ว', overdue:'เกินกำหนด' };
+  body.innerHTML = filtered.map(a => `
+    <div class="cl-assignment-card ${a.status}" onclick="toggleAssignmentStatus('${a.id}')">
+      <div class="cl-assignment-icon">
+        <span style="font-size:18px">${statusIcons[a.status]}</span>
+      </div>
+      <div class="cl-assignment-info">
+        <div class="cl-assignment-name">${a.name}</div>
+        <div class="cl-assignment-course">${a.course}</div>
+        <div class="cl-assignment-due">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          กำหนดส่ง: ${a.dueDate}
+        </div>
+      </div>
+      <span class="cl-status-badge ${a.status}">${statusLabels[a.status]}</span>
+    </div>
+  `).join('');
+}
+
+function toggleAssignmentStatus(id) {
+  const a = classroomAssignments.find(x => x.id === id);
+  if(!a) return;
+  if(a.status === 'pending') {
+    a.status = 'submitted';
+    showToast('✅ ทำเครื่องหมายว่าส่งแล้ว', 2000);
+  } else if(a.status === 'submitted') {
+    a.status = 'pending';
+    showToast('↩️ ย้ายกลับเป็นยังไม่ส่ง', 2000);
+  } else {
+    showToast('⚠️ งานเกินกำหนดแล้ว', 2000);
+    return;
+  }
+  updateClassroomStats();
+  renderClassroom();
+}
+
+async function syncClassroom() {
+  const btn = document.getElementById('cl-sync-btn');
+  if(!btn) return;
+  btn.classList.add('syncing');
+  btn.innerHTML = `<svg id="cl-sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> กำลังซิงค์...`;
+  await new Promise(r => setTimeout(r, 1800));
+  classroomSynced = true;
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('cl-last-sync').textContent = `ซิงค์ล่าสุด: วันนี้ ${timeStr} น.`;
+  btn.classList.remove('syncing');
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> ซิงค์`;
+  updateClassroomStats();
+  renderClassroom();
+  showToast('🎓 ซิงค์ Google Classroom สำเร็จ! พบ 6 งาน', 3000);
+}
+
+// ===== INIT =====
+renderScheduleList();
+</script>
+</body>
+</html>
